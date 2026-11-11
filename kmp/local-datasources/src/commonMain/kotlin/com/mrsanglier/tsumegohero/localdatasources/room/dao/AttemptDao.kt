@@ -5,6 +5,7 @@ import androidx.room.Query
 import androidx.room.Upsert
 import com.mrsanglier.tsumegohero.data.model.game.GameContext
 import com.mrsanglier.tsumegohero.localdatasources.room.model.RoomAttempt
+import com.mrsanglier.tsumegohero.localdatasources.room.model.RoomLibraryAttemptStat
 import kotlinx.coroutines.flow.Flow
 import kotlin.time.Instant
 
@@ -16,8 +17,28 @@ interface AttemptDao {
     @Query("SELECT * FROM attempt WHERE result = 'Success' ORDER BY date DESC LIMIT 1")
     fun observeLastSucceedAttempt(): Flow<RoomAttempt?>
 
-    @Query("SELECT COUNT(DISTINCT tsumegoId) FROM attempt WHERE result = 'Success'")
+    @Query(
+        """
+        SELECT COUNT(*) FROM (
+            SELECT DISTINCT tsumegoSource, tsumegoId FROM attempt WHERE result = 'Success'
+        )
+    """
+    )
     suspend fun getTsumegoSolvedCount(): Int
+
+    /** One row per attempted problem of the bundled database at [rank]. */
+    @Query(
+        """
+        SELECT
+            tsumegoId,
+            MAX(result = 'Success') AS succeeded,
+            MAX(date) AS lastAttemptDate
+        FROM attempt
+        WHERE tsumegoSource = 'Library' AND rank = :rank
+        GROUP BY tsumegoId
+    """
+    )
+    suspend fun getLibraryAttemptStats(rank: String): List<RoomLibraryAttemptStat>
 
     @Query("SELECT * FROM attempt WHERE context = :gameContext ORDER BY date ASC")
     suspend fun getRankEstimationAttempts(gameContext: GameContext): List<RoomAttempt>

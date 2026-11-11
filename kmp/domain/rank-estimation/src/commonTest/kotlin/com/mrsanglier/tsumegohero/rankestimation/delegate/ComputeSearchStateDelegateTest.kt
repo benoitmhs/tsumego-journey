@@ -3,6 +3,8 @@ package com.mrsanglier.tsumegohero.rankestimation.delegate
 import com.mrsanglier.tsumegohero.data.model.game.Attempt
 import com.mrsanglier.tsumegohero.data.model.game.GameContext
 import com.mrsanglier.tsumegohero.data.model.game.Rank
+import com.mrsanglier.tsumegohero.data.model.game.TsumegoRef
+import com.mrsanglier.tsumegohero.data.model.game.TsumegoSource
 import com.mrsanglier.tsumegohero.data.model.user.Level
 import com.mrsanglier.tsumegohero.rankestimation.model.RankEstimationSearchState
 import io.kotest.core.spec.style.FunSpec
@@ -15,7 +17,7 @@ private fun attempt(rank: Rank, result: Attempt.Result, timeMs: Long, index: Int
     Attempt(
         id = "id$index",
         userId = "user",
-        tsumegoId = "tsumego$index",
+        tsumego = TsumegoRef(TsumegoSource.Library, "tsumego$index"),
         rank = rank,
         result = result,
         date = Instant.fromEpochMilliseconds(index.toLong()),

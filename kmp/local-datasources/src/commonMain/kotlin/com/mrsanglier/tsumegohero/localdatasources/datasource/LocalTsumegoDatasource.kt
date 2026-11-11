@@ -22,17 +22,11 @@ class LocalTsumegoDatasource(
     fun observeGame(id: String): Flow<RawTsumego> =
         dao.observeGame(id).map { roomModel -> roomModel.toAppModel() }
 
-    suspend fun getNextNeverAttempted(rank: Rank): RawTsumego? =
-        dao.getNextNeverAttempted(rank.rawValue)?.toAppModel()
+    suspend fun getGame(id: String): RawTsumego? =
+        dao.getGame(id)?.toAppModel()
 
-    suspend fun getRandomNeverAttempted(rank: Rank): RawTsumego? =
-        dao.getRandomNeverAttempted(rank.rawValue)?.toAppModel()
-
-    suspend fun getNextNeverSucceeded(rank: Rank): RawTsumego? =
-        dao.getNextNeverSucceeded(rank.rawValue)?.toAppModel()
-
-    suspend fun getOldestAttempted(rank: Rank): RawTsumego? =
-        dao.getOldestAttempted(rank.rawValue)?.toAppModel()
+    suspend fun getIdsByRank(rank: Rank): List<String> =
+        dao.getIdsByRank(rank.rawValue)
 
     suspend fun countRanks(): Map<String, Int> =
         dao.countRanks()

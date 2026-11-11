@@ -2,68 +2,8 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "97f393a1effb8ee40a49cf018badcb7a",
+    "identityHash": "029eeb1745b6a966ed1be183c36f0288",
     "entities": [
-      {
-        "tableName": "attempt",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `userId` TEXT NOT NULL, `tsumegoId` TEXT NOT NULL, `rank` TEXT NOT NULL, `result` TEXT NOT NULL, `context` TEXT NOT NULL, `date` INTEGER NOT NULL, `resolutionTimeMs` INTEGER NOT NULL, PRIMARY KEY(`id`))",
-        "fields": [
-          {
-            "fieldPath": "id",
-            "columnName": "id",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "userId",
-            "columnName": "userId",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "tsumegoId",
-            "columnName": "tsumegoId",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "rank",
-            "columnName": "rank",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "result",
-            "columnName": "result",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "context",
-            "columnName": "context",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "date",
-            "columnName": "date",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "resolutionTimeMs",
-            "columnName": "resolutionTimeMs",
-            "affinity": "INTEGER",
-            "notNull": true
-          }
-        ],
-        "primaryKey": {
-          "autoGenerate": false,
-          "columnNames": [
-            "id"
-          ]
-        }
-      },
       {
         "tableName": "tsumego",
         "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `data` TEXT NOT NULL, `updatedAt` INTEGER NOT NULL, `rank` TEXT NOT NULL, PRIMARY KEY(`id`))",
@@ -105,80 +45,11 @@
             "id"
           ]
         }
-      },
-      {
-        "tableName": "user",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`userId` TEXT NOT NULL, `username` TEXT NOT NULL, `flashRank` TEXT, `classicalRank` TEXT, `difficultRank` TEXT, `dailyStreak` INTEGER NOT NULL, `problemStreak` INTEGER NOT NULL, `nbRankStepCompleted` INTEGER NOT NULL, `bestDailyStreak` INTEGER NOT NULL, `nbTsumegoSolved` INTEGER NOT NULL, PRIMARY KEY(`userId`))",
-        "fields": [
-          {
-            "fieldPath": "userId",
-            "columnName": "userId",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "username",
-            "columnName": "username",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "flashRank",
-            "columnName": "flashRank",
-            "affinity": "TEXT"
-          },
-          {
-            "fieldPath": "classicalRank",
-            "columnName": "classicalRank",
-            "affinity": "TEXT"
-          },
-          {
-            "fieldPath": "difficultRank",
-            "columnName": "difficultRank",
-            "affinity": "TEXT"
-          },
-          {
-            "fieldPath": "dailyStreak",
-            "columnName": "dailyStreak",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "problemStreak",
-            "columnName": "problemStreak",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "nbRankStepCompleted",
-            "columnName": "nbRankStepCompleted",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "bestDailyStreak",
-            "columnName": "bestDailyStreak",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "nbTsumegoSolved",
-            "columnName": "nbTsumegoSolved",
-            "affinity": "INTEGER",
-            "notNull": true
-          }
-        ],
-        "primaryKey": {
-          "autoGenerate": false,
-          "columnNames": [
-            "userId"
-          ]
-        }
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '97f393a1effb8ee40a49cf018badcb7a')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '029eeb1745b6a966ed1be183c36f0288')"
     ]
   }
 }

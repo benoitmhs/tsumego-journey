@@ -2,8 +2,8 @@ package com.mrsanglier.tsumegohero.localdatasources
 
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
-import com.mrsanglier.tsumegohero.localdatasources.room.collection.CollectionDatabase
-import com.mrsanglier.tsumegohero.localdatasources.utils.CollectionDatabasePath
+import com.mrsanglier.tsumegohero.localdatasources.room.UserDatabase
+import com.mrsanglier.tsumegohero.localdatasources.utils.UserDatabasePath
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -11,9 +11,9 @@ import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSUserDomainMask
 
-/** No destructive fallback: this database holds user content, future schema changes need real migrations. */
+/** No destructive fallback: this database holds user data, future schema changes need real migrations. */
 @OptIn(ExperimentalForeignApi::class)
-fun getCollectionDatabase(): CollectionDatabase {
+fun getUserDatabase(): UserDatabase {
     val documentDirectory = NSFileManager.defaultManager.URLForDirectory(
         directory = NSDocumentDirectory,
         inDomain = NSUserDomainMask,
@@ -21,9 +21,9 @@ fun getCollectionDatabase(): CollectionDatabase {
         create = true,
         error = null,
     )
-    val path = requireNotNull(documentDirectory?.path) + "/$CollectionDatabasePath"
+    val path = requireNotNull(documentDirectory?.path) + "/$UserDatabasePath"
 
-    return Room.databaseBuilder<CollectionDatabase>(name = path)
+    return Room.databaseBuilder<UserDatabase>(name = path)
         .setDriver(BundledSQLiteDriver())
         .setQueryCoroutineContext(Dispatchers.IO)
         .build()

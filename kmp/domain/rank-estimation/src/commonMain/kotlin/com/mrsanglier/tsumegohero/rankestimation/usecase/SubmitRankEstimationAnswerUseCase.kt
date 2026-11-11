@@ -6,6 +6,8 @@ import com.mrsanglier.tsumegohero.core.result.THResult
 import com.mrsanglier.tsumegohero.data.model.game.Attempt
 import com.mrsanglier.tsumegohero.data.model.game.GameContext
 import com.mrsanglier.tsumegohero.data.model.game.RawTsumego
+import com.mrsanglier.tsumegohero.data.model.game.TsumegoRef
+import com.mrsanglier.tsumegohero.data.model.game.TsumegoSource
 import com.mrsanglier.tsumegohero.data.model.user.Level
 import com.mrsanglier.tsumegohero.rankestimation.RankEstimationConfig
 import com.mrsanglier.tsumegohero.rankestimation.delegate.ComputeSearchStateDelegate
@@ -40,7 +42,7 @@ class SubmitRankEstimationAnswerUseCase(
             Attempt(
                 id = Uuid.random().toString(),
                 userId = user.userId,
-                tsumegoId = tsumego.id,
+                tsumego = TsumegoRef(source = TsumegoSource.Library, id = tsumego.id),
                 rank = tsumego.rank,
                 result = result,
                 date = Clock.System.now(),

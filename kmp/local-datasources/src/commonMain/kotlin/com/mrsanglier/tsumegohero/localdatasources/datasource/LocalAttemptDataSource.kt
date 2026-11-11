@@ -2,6 +2,8 @@ package com.mrsanglier.tsumegohero.localdatasources.datasource
 
 import com.mrsanglier.tsumegohero.data.model.game.Attempt
 import com.mrsanglier.tsumegohero.data.model.game.GameContext
+import com.mrsanglier.tsumegohero.data.model.game.LibraryAttemptStat
+import com.mrsanglier.tsumegohero.data.model.game.Rank
 import com.mrsanglier.tsumegohero.localdatasources.room.dao.AttemptDao
 import com.mrsanglier.tsumegohero.localdatasources.room.model.RoomAttempt
 import kotlinx.coroutines.flow.Flow
@@ -20,6 +22,15 @@ class LocalAttemptDataSource(
 
     suspend fun getTsumegoSolvedCount(): Int =
         dao.getTsumegoSolvedCount()
+
+    suspend fun getLibraryAttemptStats(rank: Rank): List<LibraryAttemptStat> =
+        dao.getLibraryAttemptStats(rank.rawValue).map {
+            LibraryAttemptStat(
+                tsumegoId = it.tsumegoId,
+                succeeded = it.succeeded,
+                lastAttemptDate = it.lastAttemptDate,
+            )
+        }
 
     suspend fun getRankEstimationAttempts(): List<Attempt> =
         dao.getRankEstimationAttempts(GameContext.RankEstimation).map { it.toAppModel() }

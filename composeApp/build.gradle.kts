@@ -70,6 +70,7 @@ kotlin {
             implementation(projects.kmp.domain.profile)
             implementation(projects.kmp.domain.game)
             implementation(projects.kmp.domain.rankEstimation)
+            implementation(projects.kmp.domain.training)
         }
     }
 }

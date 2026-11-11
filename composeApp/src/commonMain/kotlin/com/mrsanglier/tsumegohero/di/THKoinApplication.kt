@@ -17,6 +17,7 @@ import com.mrsanglier.tsumegohero.dashboardgame.domainDashboardGameModule
 import com.mrsanglier.tsumegohero.dashboardgame.domainProfileModule
 import com.mrsanglier.tsumegohero.domain.common.domainCommonModule
 import com.mrsanglier.tsumegohero.rankestimation.domainRankEstimationModule
+import com.mrsanglier.tsumegohero.domain.training.domainTrainingModule
 import com.mrsanglier.tsumegohero.remotedatasources.di.remoteDatasourcesModule
 import com.mrsanglier.tsumegohero.remotedatasources.di.remoteModule
 import com.mrsanglier.tsumegohero.repository.di.repositoryModule
@@ -48,6 +49,7 @@ fun THKoinApplication(
                 domainProfileModule,
                 domainGameModule,
                 domainRankEstimationModule,
+                domainTrainingModule,
                 authenticationModule,
                 collectionModule,
                 problemEditionModule,

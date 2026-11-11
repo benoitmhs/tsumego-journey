@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
     alias(libs.plugins.kotlinSerialization)
+    alias(libs.plugins.kotest)
 }
 
 kotlin {
@@ -28,7 +29,19 @@ kotlin {
             // Serialization
             implementation(libs.kotlinx.serialization.json)
         }
+        commonTest.dependencies {
+            // Unit test
+            implementation(libs.kotest.engine)
+            implementation(libs.kotest.assertions)
+        }
+        androidUnitTest.dependencies {
+            implementation(libs.kotest.junit.runner)
+        }
     }
+}
+
+tasks.withType<Test> {
+    useJUnitPlatform()
 }
 
 room {

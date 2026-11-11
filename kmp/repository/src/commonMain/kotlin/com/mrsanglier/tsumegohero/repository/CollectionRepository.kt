@@ -36,4 +36,8 @@ class CollectionRepository(
     suspend fun deleteCollection(id: String) {
         localCollectionDatasource.deleteCollection(id)
     }
+
+    suspend fun clean() {
+        localCollectionDatasource.clean()
+    }
 }

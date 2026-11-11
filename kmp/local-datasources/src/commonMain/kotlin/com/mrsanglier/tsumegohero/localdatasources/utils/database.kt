@@ -1,4 +1,5 @@
 package com.mrsanglier.tsumegohero.localdatasources.utils
 
 const val TsumegoDatabasePath: String = "tsumego.db"
-const val CollectionDatabasePath: String = "collections.db"
+// Historical file name, kept to avoid moving the file
+const val UserDatabasePath: String = "collections.db"

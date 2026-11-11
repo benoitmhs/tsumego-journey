@@ -16,6 +16,7 @@ import com.mrsanglier.tsumegohero.coreui.resources.THString
 import com.mrsanglier.tsumegohero.data.model.game.Attempt
 import com.mrsanglier.tsumegohero.data.model.game.GameContext
 import com.mrsanglier.tsumegohero.data.model.game.Rank
+import com.mrsanglier.tsumegohero.data.model.game.TrainingPhase
 import com.mrsanglier.tsumegohero.game.game.delegate.BoardViewModelDelegate
 import com.mrsanglier.tsumegohero.game.game.delegate.GameViewModelDelegate
 import com.mrsanglier.tsumegohero.game.game.delegate.GameViewModelDelegateImpl
@@ -93,7 +94,7 @@ class TrainingViewModel(
                     result = result,
                     tsumego = rawTsumego,
                     resolutionTimeMs = getElapsedTime(),
-                    gameContext = GameContext.Training(args.trainingMode),
+                    gameContext = GameContext.Training(args.trainingMode, TrainingPhase.Standard),
                 ).handleResult(
                     onSuccess = { data ->
                         data.classicalPromotion?.let { promotedRank ->
@@ -121,7 +122,7 @@ class TrainingViewModel(
                 result = Attempt.Result.Skip,
                 tsumego = game.sgf,
                 resolutionTimeMs = getElapsedTime(),
-                gameContext = GameContext.Training(args.trainingMode),
+                gameContext = GameContext.Training(args.trainingMode, TrainingPhase.Standard),
             )
             when (submitResult) {
                 is THResult.Failure -> {

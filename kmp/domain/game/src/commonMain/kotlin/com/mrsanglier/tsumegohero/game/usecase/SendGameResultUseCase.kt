@@ -7,6 +7,8 @@ import com.mrsanglier.tsumegohero.data.model.game.Attempt
 import com.mrsanglier.tsumegohero.data.model.game.GameContext
 import com.mrsanglier.tsumegohero.data.model.game.Rank
 import com.mrsanglier.tsumegohero.data.model.game.RawTsumego
+import com.mrsanglier.tsumegohero.data.model.game.TsumegoRef
+import com.mrsanglier.tsumegohero.data.model.game.TsumegoSource
 import com.mrsanglier.tsumegohero.data.model.game.TrainingMode
 import com.mrsanglier.tsumegohero.data.model.objective.DailyObjective
 import com.mrsanglier.tsumegohero.data.model.user.Level
@@ -50,7 +52,7 @@ class SendGameResultUseCase(
         val newAttempt = Attempt(
             id = Uuid.random().toString(),
             userId = user.userId,
-            tsumegoId = tsumego.id,
+            tsumego = TsumegoRef(source = TsumegoSource.Library, id = tsumego.id),
             rank = tsumego.rank,
             result = result,
             date = Clock.System.now(),

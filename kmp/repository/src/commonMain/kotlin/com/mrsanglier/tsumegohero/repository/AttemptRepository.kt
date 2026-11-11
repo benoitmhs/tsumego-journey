@@ -3,6 +3,8 @@ package com.mrsanglier.tsumegohero.repository
 import com.mrsanglier.tsumegohero.core.extension.dayInterval
 import com.mrsanglier.tsumegohero.data.model.game.Attempt
 import com.mrsanglier.tsumegohero.data.model.game.GameContext
+import com.mrsanglier.tsumegohero.data.model.game.LibraryAttemptStat
+import com.mrsanglier.tsumegohero.data.model.game.Rank
 import com.mrsanglier.tsumegohero.localdatasources.datasource.LocalAttemptDataSource
 import kotlinx.coroutines.flow.Flow
 
@@ -18,6 +20,9 @@ class AttemptRepository(
 
     suspend fun getTsumegoSolvedCount(): Int =
         localAttemptDataSource.getTsumegoSolvedCount()
+
+    suspend fun getLibraryAttemptStats(rank: Rank): List<LibraryAttemptStat> =
+        localAttemptDataSource.getLibraryAttemptStats(rank)
 
     suspend fun getRankEstimationAttempts(): List<Attempt> =
         localAttemptDataSource.getRankEstimationAttempts()
@@ -41,5 +46,9 @@ class AttemptRepository(
 
     suspend fun deleteRankEstimationAttempts() {
         localAttemptDataSource.deleteRankEstimationAttempts()
+    }
+
+    suspend fun clean() {
+        localAttemptDataSource.clean()
     }
 }

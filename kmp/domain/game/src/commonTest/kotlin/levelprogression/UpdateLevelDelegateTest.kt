@@ -3,7 +3,10 @@ package levelprogression
 import com.mrsanglier.tsumegohero.data.model.game.Attempt
 import com.mrsanglier.tsumegohero.data.model.game.GameContext
 import com.mrsanglier.tsumegohero.data.model.game.Rank
+import com.mrsanglier.tsumegohero.data.model.game.TsumegoRef
+import com.mrsanglier.tsumegohero.data.model.game.TsumegoSource
 import com.mrsanglier.tsumegohero.data.model.game.TrainingMode
+import com.mrsanglier.tsumegohero.data.model.game.TrainingPhase
 import com.mrsanglier.tsumegohero.data.model.user.Level
 import com.mrsanglier.tsumegohero.game.delegate.UpdateLevelDelegateImpl
 import io.kotest.core.spec.style.FunSpec
@@ -19,11 +22,11 @@ private fun attempt(
 ) = Attempt(
     id = "id$index",
     userId = "user",
-    tsumegoId = "tsumego$index",
+    tsumego = TsumegoRef(TsumegoSource.Library, "tsumego$index"),
     rank = rank,
     result = result,
     date = Instant.fromEpochMilliseconds(index.toLong()),
-    context = GameContext.Training(trainingMode),
+    context = GameContext.Training(trainingMode, TrainingPhase.Standard),
     resolutionTimeMs = timeMs,
 )
 

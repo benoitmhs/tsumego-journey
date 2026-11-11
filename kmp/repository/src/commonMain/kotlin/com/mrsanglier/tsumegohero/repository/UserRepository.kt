@@ -13,4 +13,8 @@ class UserRepository(
 
     fun observeUser(): Flow<User?> =
         localUserDataSource.observeUser()
+
+    suspend fun clean() {
+        localUserDataSource.clean()
+    }
 }

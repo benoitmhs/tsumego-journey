@@ -39,4 +39,8 @@ class LocalCollectionDatasource(
     suspend fun deleteCollection(id: String) {
         dao.deleteCollection(id)
     }
+
+    suspend fun clean() {
+        dao.clean()
+    }
 }

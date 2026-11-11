@@ -50,6 +50,7 @@ include(":kmp:domain:profile")
 include(":kmp:domain:game")
 include(":kmp:domain:collection")
 include(":kmp:domain:rank-estimation")
+include(":kmp:domain:training")
 include("database-generator")
 
 rootProject.name = "TsumegoHero"

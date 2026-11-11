@@ -37,8 +37,8 @@ class ComputeSearchStateDelegateImpl : ComputeSearchStateDelegate {
                 break
             }
 
-            val blockRankIndex = attempts[consumed].rank.index
-            val run = attempts.drop(consumed).takeWhile { it.rank.index == blockRankIndex }
+            val blockRankIndex = attempts[consumed].estimationRank.index
+            val run = attempts.drop(consumed).takeWhile { it.estimationRank.index == blockRankIndex }
             val blockSize = decidedBlockSize(run)
 
             if (blockSize == null) {
@@ -164,3 +164,7 @@ private val Tier.timeLimit: Duration
     }
 
 private val Rank.index: Int get() = Rank.entries.indexOf(this)
+
+// Rank estimation is played on the bundled database only, its problems always have a rank
+private val Attempt.estimationRank: Rank
+    get() = checkNotNull(rank) { "Rank estimation attempt without rank" }

@@ -18,17 +18,11 @@ class TsumegoRepository(
     fun observeGame(id: String): Flow<RawTsumego> =
         localTsumegoDatasource.observeGame(id)
 
-    suspend fun getNextNeverAttempted(rank: Rank): RawTsumego? =
-        localTsumegoDatasource.getNextNeverAttempted(rank)
+    suspend fun getGame(id: String): RawTsumego? =
+        localTsumegoDatasource.getGame(id)
 
-    suspend fun getRandomNeverAttempted(rank: Rank): RawTsumego? =
-        localTsumegoDatasource.getRandomNeverAttempted(rank)
-
-    suspend fun getNextNeverSucceeded(rank: Rank): RawTsumego? =
-        localTsumegoDatasource.getNextNeverSucceeded(rank)
-
-    suspend fun getOldestAttempted(rank: Rank): RawTsumego? =
-        localTsumegoDatasource.getOldestAttempted(rank)
+    suspend fun getIdsByRank(rank: Rank): List<String> =
+        localTsumegoDatasource.getIdsByRank(rank)
 
     suspend fun countRanks(): Map<String, Int> =
         localTsumegoDatasource.countRanks()

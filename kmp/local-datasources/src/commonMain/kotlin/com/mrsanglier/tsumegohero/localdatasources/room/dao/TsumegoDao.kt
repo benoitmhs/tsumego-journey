@@ -18,47 +18,12 @@ interface TsumegoDao {
     @Query("SELECT * FROM tsumego WHERE id = :id LIMIT 1")
     fun observeGame(id: String): Flow<RoomTsumego>
 
-    @Query(
-        """
-        SELECT * FROM tsumego 
-        WHERE rank = :rank 
-        AND id NOT IN (SELECT tsumegoId FROM attempt) 
-        LIMIT 1
-    """
-    )
-    suspend fun getNextNeverAttempted(rank: String): RoomTsumego?
+    @Query("SELECT * FROM tsumego WHERE id = :id LIMIT 1")
+    suspend fun getGame(id: String): RoomTsumego?
 
-    @Query(
-        """
-        SELECT * FROM tsumego
-        WHERE rank = :rank
-        AND id NOT IN (SELECT tsumegoId FROM attempt)
-        ORDER BY RANDOM()
-        LIMIT 1
-    """
-    )
-    suspend fun getRandomNeverAttempted(rank: String): RoomTsumego?
-
-    @Query(
-        """
-        SELECT * FROM tsumego 
-        WHERE rank = :rank 
-        AND id NOT IN (SELECT tsumegoId FROM attempt WHERE result = 'Success')
-        LIMIT 1
-    """
-    )
-    suspend fun getNextNeverSucceeded(rank: String): RoomTsumego?
-
-    @Query(
-        """
-        SELECT t.* FROM tsumego t
-        INNER JOIN attempt a ON t.id = a.tsumegoId
-        WHERE t.rank = :rank
-        ORDER BY a.date ASC
-        LIMIT 1
-    """
-    )
-    suspend fun getOldestAttempted(rank: String): RoomTsumego?
+    /** Ids in storage order: attempts live in another database, problems are picked by the domain. */
+    @Query("SELECT id FROM tsumego WHERE rank = :rank ORDER BY rowid")
+    suspend fun getIdsByRank(rank: String): List<String>
 
     @Query(
         """
