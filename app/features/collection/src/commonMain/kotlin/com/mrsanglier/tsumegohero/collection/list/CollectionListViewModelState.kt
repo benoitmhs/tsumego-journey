@@ -17,5 +17,7 @@ internal data class CollectionItemState(
     val problemCount: TextSpec,
     /** null in edit mode: the collection can only be deleted */
     val onClick: (() -> Unit)?,
+    /** null in edit mode: a long click enters the edit mode */
+    val onLongClick: (() -> Unit)?,
     val onDelete: () -> Unit,
 )

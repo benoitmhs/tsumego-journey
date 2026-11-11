@@ -69,6 +69,7 @@ class CollectionListViewModel(
                         onClick = {
                             navEvent.value = NavEvent.Collection(summary.collection.id, summary.collection.name)
                         }.takeUnless { isEditMode },
+                        onLongClick = ::enterEditMode.takeUnless { isEditMode },
                         onDelete = { deleteCollection(summary.collection.id) },
                     )
                 },
@@ -90,6 +91,11 @@ class CollectionListViewModel(
             onCreate = ::createCollection,
             onDismiss = { _bottomSheet.value = null },
         )
+    }
+
+    /** Long click on a collection */
+    private fun enterEditMode() {
+        isEditMode.value = true
     }
 
     internal fun toggleEditMode() {

@@ -205,7 +205,7 @@ private fun CollectionCellContent(item: CollectionItemState, isEditMode: Boolean
         modifier = Modifier
             .fillMaxWidth()
             .thCard()
-            .thClickable(item.onClick)
+            .thClickable(onClick = item.onClick, onLongClick = item.onLongClick)
             .padding(THTheme.spacing.large),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(THTheme.spacing.medium),

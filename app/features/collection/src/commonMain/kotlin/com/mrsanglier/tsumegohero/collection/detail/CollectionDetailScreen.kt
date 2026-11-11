@@ -91,6 +91,7 @@ fun CollectionDetailRoute(
         onToggleEditMode = viewModel::toggleEditMode,
         onNameChange = viewModel::onNameChange,
         onClickProblem = viewModel::openProblem,
+        onLongClickProblem = viewModel::enterEditMode,
         onDeleteProblem = viewModel::deleteProblem,
         fabItems = remember(viewModel, sgfPicker) {
             listOf(
@@ -116,6 +117,7 @@ private fun CollectionDetailScreen(
     onToggleEditMode: () -> Unit,
     onNameChange: (String) -> Unit,
     onClickProblem: (tsumegoId: String) -> Unit,
+    onLongClickProblem: () -> Unit,
     onDeleteProblem: (tsumegoId: String) -> Unit,
     fabItems: List<THFabMenuItem>,
 ) {
@@ -190,6 +192,7 @@ private fun CollectionDetailScreen(
                             state = item,
                             isEditMode = uiState.isEditMode,
                             onClick = { onClickProblem(item.id) },
+                            onLongClick = onLongClickProblem.takeUnless { uiState.isEditMode },
                             onDelete = { onDeleteProblem(item.id) },
                         )
                     }

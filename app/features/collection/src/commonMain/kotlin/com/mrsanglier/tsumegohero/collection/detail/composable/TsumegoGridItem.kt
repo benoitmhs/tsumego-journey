@@ -21,6 +21,7 @@ internal fun TsumegoGridItem(
     state: TsumegoGridItemState,
     isEditMode: Boolean,
     onClick: () -> Unit,
+    onLongClick: (() -> Unit)?,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -29,7 +30,7 @@ internal fun TsumegoGridItem(
         onDelete = onDelete,
         modifier = modifier
             .fillMaxWidth()
-            .thClickable(onClick = onClick, role = Role.Button),
+            .thClickable(onClick = onClick, onLongClick = onLongClick, role = Role.Button),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),

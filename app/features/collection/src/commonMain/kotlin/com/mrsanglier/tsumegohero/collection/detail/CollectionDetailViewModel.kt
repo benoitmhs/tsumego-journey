@@ -107,6 +107,11 @@ class CollectionDetailViewModel(
         }
     }
 
+    /** Long click on a problem */
+    internal fun enterEditMode() {
+        if (!isEditMode.value) toggleEditMode()
+    }
+
     internal fun onNameChange(name: String) {
         editedName.value = name
     }

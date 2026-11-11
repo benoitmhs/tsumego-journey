@@ -4,6 +4,7 @@ import androidx.compose.foundation.Indication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -96,12 +97,22 @@ fun Modifier.thClickable(
     role: Role? = null,
     interactionSource: MutableInteractionSource? = remember { MutableInteractionSource() },
     indication: Indication? = ripple(color = THTheme.colors.content),
+    onLongClick: (() -> Unit)? = null,
 ): Modifier =
     this.then(
-        if (onClick == null) {
-            Modifier
-        } else {
-            Modifier.composed {
+        when {
+            onLongClick != null -> Modifier.composed {
+                combinedClickable(
+                    enabled = enabled,
+                    onClick = onClick ?: {},
+                    onLongClick = onLongClick,
+                    interactionSource = interactionSource,
+                    indication = indication,
+                    role = role,
+                )
+            }
+
+            onClick != null -> Modifier.composed {
                 clickable(
                     enabled = enabled,
                     onClick = onClick,
@@ -110,6 +121,8 @@ fun Modifier.thClickable(
                     role = role,
                 )
             }
+
+            else -> Modifier
         },
     )
 
