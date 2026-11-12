@@ -10,7 +10,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import com.mrsanglier.tsumegohero.collection.common.EditionItemLayout
 import com.mrsanglier.tsumegohero.collection.detail.TsumegoGridItemState
+import com.mrsanglier.tsumegohero.app.coreui.resources.ic_warning
+import com.mrsanglier.tsumegohero.coreui.componants.icon.Content
+import com.mrsanglier.tsumegohero.coreui.componants.icon.IconSize
 import com.mrsanglier.tsumegohero.coreui.componants.text.THText
+import com.mrsanglier.tsumegohero.coreui.extension.toIconSpec
+import com.mrsanglier.tsumegohero.coreui.resources.THDrawable
 import com.mrsanglier.tsumegohero.coreui.extension.thClickable
 import com.mrsanglier.tsumegohero.coreui.theme.THTheme
 import com.mrsanglier.tsumegohero.game.game.composable.Board
@@ -51,6 +56,12 @@ internal fun TsumegoGridItem(
                     maxLines = 3,
                     modifier = Modifier.weight(1f),
                 )
+                if (state.isLeech) {
+                    THDrawable.ic_warning.toIconSpec().Content(
+                        iconSize = IconSize.Small,
+                        tint = THTheme.colors.contentCritical,
+                    )
+                }
                 state.difficulty?.let { difficulty ->
                     THText(
                         text = difficulty,

@@ -46,7 +46,8 @@ import com.mrsanglier.tsumegohero.coreui.theme.THTheme
 
 /**
  * Material 3 FAB menu: a toggle button that reveals [items] above it.
- * Without [label], the [icon] (usually "+") rotates by 45° to become a close cross while the menu is open.
+ * Without [label], the [icon] (usually "+") rotates by 45° to become a close cross while the menu is open,
+ * or cross-fades to [expandedIcon] when set (for icons that do not turn into a cross, like a menu icon).
  * With a [label], the button is extended (icon + text) and shrinks to a close button while the menu is open.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -56,6 +57,7 @@ fun THFabMenu(
     items: List<THFabMenuItem>,
     modifier: Modifier = Modifier,
     label: TextSpec? = null,
+    expandedIcon: IconSpec? = null,
     visible: Boolean = true,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -97,16 +99,33 @@ fun THFabMenu(
                         onCheckedChange = { expanded = it },
                         containerColor = { progress -> lerp(closedContainerColor, openContainerColor, progress) },
                     ) {
-                        icon.Content(
-                            iconSize = IconSize.Regular,
-                            tint = lerp(closedContentColor, openContentColor, checkedProgress),
-                            modifier = Modifier.graphicsLayer { rotationZ = checkedProgress * OpenRotation },
-                        )
+                        val tint = lerp(closedContentColor, openContentColor, checkedProgress)
+                        if (expandedIcon == null) {
+                            icon.Content(
+                                iconSize = IconSize.Regular,
+                                tint = tint,
+                                modifier = Modifier.graphicsLayer { rotationZ = checkedProgress * OpenRotation },
+                            )
+                        } else {
+                            Box(contentAlignment = Alignment.Center) {
+                                icon.Content(
+                                    iconSize = IconSize.Regular,
+                                    tint = tint,
+                                    modifier = Modifier.graphicsLayer { alpha = 1f - checkedProgress },
+                                )
+                                expandedIcon.Content(
+                                    iconSize = IconSize.Regular,
+                                    tint = tint,
+                                    modifier = Modifier.graphicsLayer { alpha = checkedProgress },
+                                )
+                            }
+                        }
                     }
                 }
             },
         ) {
             items.forEach { item ->
+                val itemContentColor = if (item.isDestructive) THTheme.colors.contentOnCritical else closedContentColor
                 FloatingActionButtonMenuItem(
                     onClick = {
                         expanded = false
@@ -116,16 +135,16 @@ fun THFabMenu(
                         THText(
                             text = item.label,
                             style = THTheme.typography.label100,
-                            color = closedContentColor,
+                            color = itemContentColor,
                         )
                     },
                     icon = {
                         item.icon.Content(
                             iconSize = IconSize.Regular,
-                            tint = closedContentColor,
+                            tint = itemContentColor,
                         )
                     },
-                    containerColor = closedContainerColor,
+                    containerColor = if (item.isDestructive) THTheme.colors.surfaceCritical else closedContainerColor,
                 )
             }
         }

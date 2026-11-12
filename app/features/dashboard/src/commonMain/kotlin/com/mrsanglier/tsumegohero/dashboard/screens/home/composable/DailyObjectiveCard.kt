@@ -13,8 +13,6 @@ import com.mrsanglier.tsumegohero.app.coreui.resources.ic_done_star_filled
 import com.mrsanglier.tsumegohero.coreui.componants.cellobjective.CellObjective
 import com.mrsanglier.tsumegohero.coreui.componants.icon.IconSpec
 import com.mrsanglier.tsumegohero.coreui.componants.text.TextSpec
-import com.mrsanglier.tsumegohero.coreui.extension.model.icon
-import com.mrsanglier.tsumegohero.coreui.extension.model.label
 import com.mrsanglier.tsumegohero.coreui.extension.model.mapToColor
 import com.mrsanglier.tsumegohero.coreui.extension.thCard
 import com.mrsanglier.tsumegohero.coreui.extension.thClickable
@@ -24,11 +22,11 @@ import com.mrsanglier.tsumegohero.coreui.resources.THDrawable
 import com.mrsanglier.tsumegohero.coreui.theme.THTheme
 import com.mrsanglier.tsumegohero.coreui.utils.ComposeProvider
 import com.mrsanglier.tsumegohero.data.model.game.Attempt
-import com.mrsanglier.tsumegohero.data.model.game.TrainingMode
 
 @Composable
 fun DailyObjectiveCard(
     title: TextSpec,
+    status: TextSpec?,
     icon: IconSpec,
     trailingIcon: IconSpec?,
     alpha: Float,
@@ -40,6 +38,7 @@ fun DailyObjectiveCard(
 ) {
     CellObjective(
         title = title,
+        subtitle = status,
         icon = icon,
         trailingIcon = trailingIcon,
         attempts = attempts,
@@ -57,7 +56,9 @@ fun DailyObjectiveCard(
 @Immutable
 data class DailyObjectiveCardState(
     val attempts: List<Attempt.Result?>,
-    val trainingMode: TrainingMode,
+    val title: TextSpec,
+    val icon: IconSpec,
+    val status: TextSpec?,
     val onClick: (() -> Unit)?,
 ) {
     @Composable
@@ -69,8 +70,9 @@ data class DailyObjectiveCardState(
         }
 
         DailyObjectiveCard(
-            title = trainingMode.label(),
-            icon = trainingMode.icon(),
+            title = title,
+            status = status,
+            icon = icon,
             trailingIcon = when {
                 isComplete -> THDrawable.ic_done_star_filled.toIconSpec { THTheme.colors.contentTint }
                 onClick != null -> THDrawable.ic_arrow_forward.toIconSpec { THTheme.colors.content }

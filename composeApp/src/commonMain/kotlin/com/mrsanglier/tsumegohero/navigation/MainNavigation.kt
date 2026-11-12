@@ -12,13 +12,19 @@ import com.mrsanglier.tsumegohero.dashboard.navigation.DashboardDestination
 import com.mrsanglier.tsumegohero.dashboard.navigation.DashboardNavScope
 import com.mrsanglier.tsumegohero.game.promotion.LevelPromotionDestination
 import com.mrsanglier.tsumegohero.game.promotion.LevelPromotionNavScope
+import com.mrsanglier.tsumegohero.game.ranking.RankingDestination
+import com.mrsanglier.tsumegohero.game.ranking.RankingNavScope
 import com.mrsanglier.tsumegohero.game.rankestimation.RankEstimationDestination
 import com.mrsanglier.tsumegohero.game.rankestimation.RankEstimationNavScope
 import com.mrsanglier.tsumegohero.game.rankestimation.result.RankEstimationResultDestination
 import com.mrsanglier.tsumegohero.game.rankestimation.result.RankEstimationResultNavScope
 import com.mrsanglier.tsumegohero.game.review.ReviewDestination
 import com.mrsanglier.tsumegohero.game.review.ReviewNavScope
+import com.mrsanglier.tsumegohero.game.reflex.ReflexDestination
+import com.mrsanglier.tsumegohero.game.reflex.ReflexNavScope
 import com.mrsanglier.tsumegohero.game.training.TrainingDestination
+import com.mrsanglier.tsumegohero.coreui.navigation.THDestination
+import com.mrsanglier.tsumegohero.data.model.game.TrainingMode
 import com.mrsanglier.tsumegohero.game.training.TrainingNavScope
 import com.mrsanglier.tsumegohero.game.usertsumego.UserTsumegoGameDestination
 import com.mrsanglier.tsumegohero.game.usertsumego.UserTsumegoGameNavScope
@@ -39,17 +45,10 @@ fun MainNavigation(
         DashboardDestination.composable(
             navGraphBuilder = this,
             navScope = DashboardNavScope(
-                navigateToTraining = { tsumegoId, trainingMode ->
-                    navController.navigate(
-                        TrainingDestination(
-                            tsumegoId = tsumegoId,
-                            trainingMode = trainingMode,
-                        )
-                    )
+                navigateToTraining = { trainingMode, collectionId ->
+                    navController.navigate(trainingDestination(trainingMode, collectionId))
                 },
-                navigateToRankEstimation = { tsumegoId ->
-                    navController.navigate(RankEstimationDestination(tsumegoId = tsumegoId))
-                },
+                navigateToRanking = { navController.navigate(RankingDestination) },
                 navigateToCollection = { collectionId, collectionName ->
                     navController.navigate(
                         CollectionDetailDestination(collectionId = collectionId, collectionName = collectionName)
@@ -73,6 +72,9 @@ fun MainNavigation(
                 },
                 navigateToProblem = { collectionId, tsumegoId ->
                     navController.navigate(UserTsumegoGameDestination(collectionId = collectionId, tsumegoId = tsumegoId))
+                },
+                navigateToTraining = { collectionId, trainingMode ->
+                    navController.navigate(trainingDestination(trainingMode, collectionId))
                 },
             ),
         )
@@ -111,9 +113,43 @@ fun MainNavigation(
             ),
         )
 
+        ReflexDestination.composable(
+            navGraphBuilder = this,
+            navScope = ReflexNavScope(
+                navigateBack = navController::popBackStack,
+                navigateToReview = { tsumegoId ->
+                    navController.navigate(
+                        ReviewDestination(
+                            tsumegoId = tsumegoId,
+                            rotation = null,
+                            changeColor = null,
+                            source = TsumegoSource.UserCollection,
+                        )
+                    )
+                },
+            ),
+        )
+
         TrainingDestination.composable(
             navGraphBuilder = this,
             navScope = TrainingNavScope(
+                navigateBack = navController::popBackStack,
+                navigateToReview = { tsumegoId, boardConfig, source ->
+                    navController.navigate(
+                        ReviewDestination(
+                            tsumegoId = tsumegoId,
+                            rotation = boardConfig.rotation,
+                            changeColor = boardConfig.changeColor,
+                            source = source,
+                        )
+                    )
+                },
+            )
+        )
+
+        RankingDestination.composable(
+            navGraphBuilder = this,
+            navScope = RankingNavScope(
                 navigateBack = navController::popBackStack,
                 navigateToReview = { tsumegoId, boardConfig ->
                     navController.navigate(
@@ -126,6 +162,11 @@ fun MainNavigation(
                 },
                 navigateToPromotion = { rank ->
                     navController.navigate(LevelPromotionDestination(rank = rank.rawValue))
+                },
+                navigateToRankEstimation = { tsumegoId ->
+                    navController.navigate(RankEstimationDestination(tsumegoId = tsumegoId)) {
+                        popUpTo<RankingDestination> { inclusive = true }
+                    }
                 },
             )
         )
@@ -152,7 +193,7 @@ fun MainNavigation(
                 },
                 navigateToResult = { level ->
                     navController.navigate(
-                        RankEstimationResultDestination(rank = level.classicalRank.rawValue)
+                        RankEstimationResultDestination(rank = level.rank.rawValue)
                     ) {
                         // The estimation is over: close, "Super" or a back gesture all lead back home
                         popUpTo<RankEstimationDestination> { inclusive = true }
@@ -176,3 +217,11 @@ fun MainNavigation(
         )
     }
 }
+
+/** Reflex is studied by spaced repetition, the other modes by the training screen. */
+private fun trainingDestination(trainingMode: TrainingMode, collectionId: String?): THDestination =
+    if (trainingMode == TrainingMode.Flash) {
+        ReflexDestination(collectionId = collectionId)
+    } else {
+        TrainingDestination(trainingMode = trainingMode, collectionId = collectionId)
+    }

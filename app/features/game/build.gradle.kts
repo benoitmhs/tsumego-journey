@@ -56,6 +56,7 @@ kotlin {
             implementation(projects.kmp.domain.collection)
             implementation(projects.kmp.domain.game)
             implementation(projects.kmp.domain.rankEstimation)
+            implementation(projects.kmp.domain.training)
         }
     }
 }

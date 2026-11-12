@@ -6,12 +6,16 @@ import com.mrsanglier.tsumegohero.coreui.navigation.THDestination
 import com.mrsanglier.tsumegohero.data.model.game.TrainingMode
 import kotlinx.serialization.Serializable
 
+/**
+ * @property collectionId the collection studied alone (launched from it), null to train from the [trainingMode] pile
+ * (its collections, then the bundled database by rank)
+ */
 @Serializable
 data class TrainingDestination(
-    val tsumegoId: String,
+    val trainingMode: TrainingMode,
+    val collectionId: String? = null,
     val autoPlay: Boolean = false,
     val ghost: Boolean = true,
-    val trainingMode: TrainingMode,
 ) : THDestination {
 
     companion object {

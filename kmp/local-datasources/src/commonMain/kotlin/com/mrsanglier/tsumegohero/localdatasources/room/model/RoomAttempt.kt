@@ -54,6 +54,6 @@ data class RoomAttempt(
 
 data class RoomLibraryAttemptStat(
     val tsumegoId: String,
-    val succeeded: Boolean,
+    val lastSucceeded: Boolean,
     val lastAttemptDate: Instant,
 )

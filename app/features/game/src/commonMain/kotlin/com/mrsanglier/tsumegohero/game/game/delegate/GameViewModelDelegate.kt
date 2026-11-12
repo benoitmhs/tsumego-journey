@@ -63,6 +63,9 @@ class GameViewModelDelegateImpl(
     private val lockTouch = MutableStateFlow(false)
     private var problemStartedAt: Instant? = null
 
+    /** One result per problem: free moves played after the result must not submit it again */
+    private var isResultSubmitted = false
+
     override fun Game.mapGameActionState(
         onClickReview: () -> Unit,
         onClickNext: () -> Unit,
@@ -153,6 +156,7 @@ class GameViewModelDelegateImpl(
         gameOption: GameOption,
         source: TsumegoSource,
     ) {
+        isResultSubmitted = false
         loadTsumego(tsumegoId = tsumegoId, option = gameOption, source = source).handleResult(
             onSuccess = { problemStartedAt = Clock.System.now() },
             onError = snackbarManager::showError,
@@ -170,7 +174,8 @@ class GameViewModelDelegateImpl(
             // In manual submission (!autoPlay), outcome != NONE if and only if the sequence was submitted
             val resultShouldBeSubmit = game.outcome != SgfNodeOutcome.NONE
 
-            if (resultShouldBeSubmit) {
+            if (resultShouldBeSubmit && !isResultSubmitted) {
+                isResultSubmitted = true
                 submitResult(
                     game.sgf,
                     if (game.outcome == SgfNodeOutcome.SUCCESS) Attempt.Result.Success else Attempt.Result.Failure,

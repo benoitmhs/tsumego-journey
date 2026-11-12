@@ -24,9 +24,6 @@ class TsumegoRepository(
     suspend fun getIdsByRank(rank: Rank): List<String> =
         localTsumegoDatasource.getIdsByRank(rank)
 
-    suspend fun countRanks(): Map<String, Int> =
-        localTsumegoDatasource.countRanks()
-
     suspend fun clean() {
         localTsumegoDatasource.clean()
     }

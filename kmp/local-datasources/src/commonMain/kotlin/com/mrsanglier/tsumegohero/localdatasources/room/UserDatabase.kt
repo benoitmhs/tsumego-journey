@@ -16,7 +16,6 @@ import com.mrsanglier.tsumegohero.localdatasources.room.model.RoomAttempt
 import com.mrsanglier.tsumegohero.localdatasources.room.model.RoomUser
 import com.mrsanglier.tsumegohero.localdatasources.room.training.RoomProblemProgress
 import com.mrsanglier.tsumegohero.localdatasources.room.training.RoomSrsCard
-import com.mrsanglier.tsumegohero.localdatasources.room.training.RoomTrainingSelection
 import com.mrsanglier.tsumegohero.localdatasources.room.training.TrainingProgressDao
 
 /**
@@ -29,7 +28,6 @@ import com.mrsanglier.tsumegohero.localdatasources.room.training.TrainingProgres
         RoomAttempt::class,
         RoomCollection::class,
         RoomUserTsumego::class,
-        RoomTrainingSelection::class,
         RoomProblemProgress::class,
         RoomSrsCard::class,
     ],

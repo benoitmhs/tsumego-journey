@@ -40,6 +40,7 @@ fun CellObjective(
     doneText: TextSpec,
     totalText: TextSpec,
     animateAttemptIndex: Int? = null,
+    subtitle: TextSpec? = null,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -52,6 +53,7 @@ fun CellObjective(
 
         MainContent(
             title = title,
+            subtitle = subtitle,
             doneText = doneText,
             totalText = totalText,
             attempts = attempts,
@@ -68,6 +70,7 @@ fun CellObjective(
 @Composable
 private fun RowScope.MainContent(
     title: TextSpec?,
+    subtitle: TextSpec?,
     doneText: TextSpec,
     totalText: TextSpec,
     attempts: List<ComposeProvider<Color>?>,
@@ -107,6 +110,14 @@ private fun RowScope.MainContent(
                 text = totalText,
                 style = THTheme.typography.content50Semibold,
                 color = THTheme.colors.contentSecondary,
+            )
+        }
+        subtitle?.let {
+            THText(
+                text = it,
+                style = THTheme.typography.content100,
+                color = THTheme.colors.contentSecondary,
+                maxLines = 1,
             )
         }
         ObjectiveProgressBar(

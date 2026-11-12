@@ -18,6 +18,7 @@ kotlin {
             implementation(projects.kmp.data)
             implementation(projects.kmp.domain.game)
             implementation(projects.kmp.repository)
+            implementation(projects.kmp.domain.training)
         }
         commonTest.dependencies {
             // Unit test

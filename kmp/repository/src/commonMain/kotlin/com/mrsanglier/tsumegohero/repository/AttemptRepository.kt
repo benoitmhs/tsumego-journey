@@ -30,6 +30,10 @@ class AttemptRepository(
     fun observeRankEstimationAttempts(): Flow<List<Attempt>> =
         localAttemptDataSource.observeRankEstimationAttempts()
 
+    /** Most recent attempts of [gameContext], newest first. */
+    fun observeLastAttempts(gameContext: GameContext, limit: Int): Flow<List<Attempt>> =
+        localAttemptDataSource.observeLastAttempts(gameContext = gameContext, limit = limit)
+
     suspend fun getLastAttempts(gameContext: GameContext, limit: Int): List<Attempt> =
         localAttemptDataSource.getLastAttempts(gameContext = gameContext, limit = limit)
 

@@ -26,12 +26,18 @@ data class RoomSrsCard(
     val status: SrsStatus,
     val intervalDays: Int,
     val dueDay: LocalDate,
+    val ease: Double,
+    val lapses: Int,
+    val lastReviewDay: LocalDate,
 ) {
     fun toAppModel(): SrsCard = SrsCard(
         userTsumegoId = userTsumegoId,
         status = status,
         intervalDays = intervalDays,
         dueDay = dueDay,
+        ease = ease,
+        lapses = lapses,
+        lastReviewDay = lastReviewDay,
     )
 
     companion object {
@@ -40,6 +46,9 @@ data class RoomSrsCard(
             status = appModel.status,
             intervalDays = appModel.intervalDays,
             dueDay = appModel.dueDay,
+            ease = appModel.ease,
+            lapses = appModel.lapses,
+            lastReviewDay = appModel.lastReviewDay,
         )
     }
 }

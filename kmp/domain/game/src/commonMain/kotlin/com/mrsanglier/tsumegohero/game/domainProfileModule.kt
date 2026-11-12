@@ -6,8 +6,6 @@ import com.mrsanglier.tsumegohero.game.delegate.ParseSgfTsumegoDelegateImpl
 import com.mrsanglier.tsumegohero.game.delegate.PlayMoveBackDelegateImpl
 import com.mrsanglier.tsumegohero.game.delegate.PlayMoveDelegateImpl
 import com.mrsanglier.tsumegohero.game.delegate.UpdateLevelDelegateImpl
-import com.mrsanglier.tsumegohero.game.usecase.GetNextTsumegoIdUseCase
-import com.mrsanglier.tsumegohero.game.usecase.ImportTsumegoUseCase
 import com.mrsanglier.tsumegohero.game.usecase.NavigateReviewUseCase
 import com.mrsanglier.tsumegohero.game.usecase.ObserveCurrentDailyObjectiveUseCase
 import com.mrsanglier.tsumegohero.game.usecase.PlayBothColorsMoveUseCase
@@ -20,14 +18,14 @@ import com.mrsanglier.tsumegohero.game.usecase.SendGameResultUseCase
 import com.mrsanglier.tsumegohero.game.usecase.StartGameUseCase
 import com.mrsanglier.tsumegohero.game.usecase.StartReviewUseCase
 import com.mrsanglier.tsumegohero.game.usecase.SubmitSequenceUseCase
+import com.mrsanglier.tsumegohero.game.usecase.GetNextRankingProblemUseCase
+import com.mrsanglier.tsumegohero.game.usecase.ObserveRankingStatusUseCase
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 
 val domainGameModule: Module = module {
     // UseCase
-    singleOf(::GetNextTsumegoIdUseCase)
-    singleOf(::ImportTsumegoUseCase)
     singleOf(::NavigateReviewUseCase)
     singleOf(::PlayBothColorsMoveUseCase)
     singleOf(::PlayFreeMoveUseCase)
@@ -40,6 +38,8 @@ val domainGameModule: Module = module {
     singleOf(::StartReviewUseCase)
     singleOf(::SubmitSequenceUseCase)
     singleOf(::ObserveCurrentDailyObjectiveUseCase)
+    singleOf(::GetNextRankingProblemUseCase)
+    singleOf(::ObserveRankingStatusUseCase)
 
     // Delegate
     singleOf(::DeriveTsumegoDelegateImpl)

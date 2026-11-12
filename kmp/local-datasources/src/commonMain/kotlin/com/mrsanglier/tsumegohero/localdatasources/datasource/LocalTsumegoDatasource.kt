@@ -28,11 +28,6 @@ class LocalTsumegoDatasource(
     suspend fun getIdsByRank(rank: Rank): List<String> =
         dao.getIdsByRank(rank.rawValue)
 
-    suspend fun countRanks(): Map<String, Int> =
-        dao.countRanks()
-            .sortedBy { Rank.safeValueOf(it.rank) }
-            .associate { it.rank to it.total }
-
     suspend fun clean() {
         dao.clean()
     }

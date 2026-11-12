@@ -28,8 +28,19 @@ interface CollectionDao {
     @Upsert
     suspend fun upsertTsumego(tsumego: RoomUserTsumego)
 
+    @Upsert
+    suspend fun upsertTsumegos(tsumegos: List<RoomUserTsumego>)
+
     @Query("SELECT * FROM user_tsumego WHERE collectionId = :collectionId ORDER BY createdAt ASC")
     fun observeTsumegos(collectionId: String): Flow<List<RoomUserTsumego>>
+
+    /** Problem ids of the collection, in display order. */
+    @Query("SELECT id FROM user_tsumego WHERE collectionId = :collectionId ORDER BY createdAt ASC")
+    suspend fun getTsumegoIds(collectionId: String): List<String>
+
+    /** Problems of the bundled database already copied in a collection. */
+    @Query("SELECT DISTINCT libraryTsumegoId FROM user_tsumego WHERE libraryTsumegoId IS NOT NULL")
+    suspend fun getCopiedLibraryIds(): List<String>
 
     @Query("SELECT * FROM user_tsumego WHERE id = :id LIMIT 1")
     fun observeTsumego(id: String): Flow<RoomUserTsumego?>
@@ -67,24 +78,17 @@ interface CollectionDao {
     )
     suspend fun deleteCardsOfCollection(collectionId: String)
 
-    @Query("DELETE FROM training_selection WHERE collectionId = :collectionId")
-    suspend fun deleteSelectionsOfCollection(collectionId: String)
-
     @Query("DELETE FROM user_tsumego WHERE collectionId = :collectionId")
     suspend fun deleteTsumegosOfCollection(collectionId: String)
 
     @Query("DELETE FROM collection WHERE id = :id")
     suspend fun deleteCollectionOnly(id: String)
 
-    /**
-     * Deletes the collection, its problems, their training progress and the modes training on it
-     * (explicitly, without relying on the foreign key cascade).
-     */
+    /** Deletes the collection, its problems and their training progress (explicitly, without relying on the foreign key cascade). */
     @Transaction
     suspend fun deleteCollection(id: String) {
         deleteProgressOfCollection(id)
         deleteCardsOfCollection(id)
-        deleteSelectionsOfCollection(id)
         deleteTsumegosOfCollection(id)
         deleteCollectionOnly(id)
     }

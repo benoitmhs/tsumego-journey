@@ -3,6 +3,7 @@ package com.mrsanglier.tsumegohero.collection.detail
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.mrsanglier.tsumegohero.coreui.navigation.THDestination
+import com.mrsanglier.tsumegohero.data.model.game.TrainingMode
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -29,4 +30,5 @@ data class CollectionDetailNavScope(
     /** [tsumegoId] null: entry of a new problem */
     val navigateToTsumegoEdition: (collectionId: String, tsumegoId: String?) -> Unit,
     val navigateToProblem: (collectionId: String, tsumegoId: String) -> Unit,
+    val navigateToTraining: (collectionId: String, trainingMode: TrainingMode) -> Unit,
 )

@@ -14,7 +14,5 @@ internal object RankEstimationConfig {
     const val BLOCK_MAX_SIZE = BLOCK_RECOVERY_SUCCESS_COUNT + BLOCK_FAILURE_LIMIT - 1
     const val PROBLEM_CAP = 25
 
-    // 1 kyu = 2 rank entries (each kyu/dan has a "+" half rank)
-    const val TIER_MIN_GAP = 2
     val DEFAULT_SEED_RANK = Rank.`15K`
 }

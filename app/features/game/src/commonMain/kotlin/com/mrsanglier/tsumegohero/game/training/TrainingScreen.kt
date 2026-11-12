@@ -9,7 +9,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mrsanglier.tsumegohero.coreui.componants.modalbottomsheet.Composable
 import com.mrsanglier.tsumegohero.coreui.componants.screen.THScreen
+import com.mrsanglier.tsumegohero.coreui.componants.text.THText
+import com.mrsanglier.tsumegohero.game.end.TrainingEndContent
+import androidx.compose.ui.text.style.TextAlign
 import com.mrsanglier.tsumegohero.coreui.componants.topbar.THTopBar
 import com.mrsanglier.tsumegohero.coreui.componants.topbar.TopBarAction
 import com.mrsanglier.tsumegohero.coreui.extension.rememberTopBarElevation
@@ -28,11 +32,12 @@ fun TrainingRoute(
     viewModel: TrainingViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val bottomSheet by viewModel.bottomSheet.collectAsStateWithLifecycle()
 
     safeNavigation(viewModel.navEvent, viewModel::consumeNavigation) { event ->
         when (event) {
-            is TrainingNavEvent.Review -> navScope.navigateToReview(event.tsumegoId, event.boardConfig)
-            is TrainingNavEvent.Promotion -> navScope.navigateToPromotion(event.rank)
+            is TrainingNavEvent.Review -> navScope.navigateToReview(event.tsumegoId, event.boardConfig, event.source)
+            TrainingNavEvent.Back -> navScope.navigateBack()
         }
     }
     TrainingScreen(
@@ -40,10 +45,12 @@ fun TrainingRoute(
         navigateBack = navScope.navigateBack,
         onClickCell = viewModel::onClickCell,
     )
+
+    bottomSheet?.Composable()
 }
 
 @Composable
-private fun TrainingScreen(
+internal fun TrainingScreen(
     uiState: TrainingViewModelState,
     navigateBack: () -> Unit,
     onClickCell: (Cell) -> Unit,
@@ -59,9 +66,33 @@ private fun TrainingScreen(
                 hazeState = topBarHazeState,
                 navAction = TopBarAction.back(navigateBack),
                 elevation = topBarElevation,
+                bottomContent = uiState.subtitle?.let { subtitle ->
+                    {
+                        THText(
+                            text = subtitle,
+                            style = THTheme.typography.content100,
+                            color = THTheme.colors.contentSecondary,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = THTheme.spacing.large)
+                                .padding(bottom = THTheme.spacing.small),
+                        )
+                    }
+                },
             )
         }
     ) { innerPadding ->
+        val end = uiState.end
+        if (end != null) {
+            TrainingEndContent(
+                state = end,
+                modifier = Modifier.padding(innerPadding),
+            )
+            return@THScreen
+        }
+
         Column(
             modifier = Modifier.padding(innerPadding),
         ) {

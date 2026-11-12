@@ -26,8 +26,18 @@ class LocalCollectionDatasource(
         dao.upsertTsumego(RoomUserTsumego.fromAppModel(tsumego))
     }
 
+    suspend fun upsertTsumegos(tsumegos: List<UserTsumego>) {
+        dao.upsertTsumegos(tsumegos.map(RoomUserTsumego::fromAppModel))
+    }
+
+    suspend fun getCopiedLibraryIds(): Set<String> =
+        dao.getCopiedLibraryIds().toSet()
+
     fun observeTsumegos(collectionId: String): Flow<List<UserTsumego>> =
         dao.observeTsumegos(collectionId).map { roomModels -> roomModels.map { it.toAppModel() } }
+
+    suspend fun getTsumegoIds(collectionId: String): List<String> =
+        dao.getTsumegoIds(collectionId)
 
     fun observeTsumego(id: String): Flow<UserTsumego?> =
         dao.observeTsumego(id).map { it?.toAppModel() }

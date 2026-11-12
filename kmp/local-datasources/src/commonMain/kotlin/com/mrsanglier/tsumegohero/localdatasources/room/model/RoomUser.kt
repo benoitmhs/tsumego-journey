@@ -10,9 +10,7 @@ import com.mrsanglier.tsumegohero.data.model.user.User
 data class RoomUser(
     @PrimaryKey val userId: String,
     val username: String,
-    val flashRank: String?,
-    val classicalRank: String?,
-    val difficultRank: String?,
+    val rank: String?,
     val dailyStreak: Int,
     val problemStreak: Int,
     val nbRankStepCompleted: Int,
@@ -30,24 +28,14 @@ data class RoomUser(
         nbTsumegoSolved = nbTsumegoSolved,
     )
 
-    private fun getLevel(): Level? {
-        val flash = flashRank?.let(Rank::safeValueOf) ?: return null
-        val classical = classicalRank?.let(Rank::safeValueOf) ?: return null
-        val difficult = difficultRank?.let(Rank::safeValueOf) ?: return null
-        return Level(
-            flashRank = flash,
-            classicalRank = classical,
-            difficultRank = difficult,
-        )
-    }
+    private fun getLevel(): Level? =
+        rank?.let(Rank::safeValueOf)?.let(::Level)
 
     companion object {
         fun fromAppModel(appModel: User): RoomUser = RoomUser(
             userId = appModel.userId,
             username = appModel.username,
-            flashRank = appModel.level?.flashRank?.rawValue,
-            classicalRank = appModel.level?.classicalRank?.rawValue,
-            difficultRank = appModel.level?.difficultRank?.rawValue,
+            rank = appModel.level?.rank?.rawValue,
             dailyStreak = appModel.dailyStreak,
             problemStreak = appModel.problemStreak,
             nbRankStepCompleted = appModel.nbRankStepCompleted,

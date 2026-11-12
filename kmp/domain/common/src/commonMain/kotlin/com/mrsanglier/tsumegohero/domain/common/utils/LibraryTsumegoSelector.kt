@@ -10,18 +10,18 @@ import kotlin.random.Random
 object LibraryTsumegoSelector {
 
     /**
-     * Next problem of rank based training: the first never attempted, else the first never succeeded,
+     * Next ranking problem: the first never attempted, else the oldest failed (last attempt failed),
      * else the least recently attempted.
      *
      * @param candidateIds problems of the rank, in storage order
      * @param stats attempts history of the attempted problems
      */
-    fun nextForTraining(candidateIds: List<String>, stats: List<LibraryAttemptStat>): String? {
+    fun nextForRanking(candidateIds: List<String>, stats: List<LibraryAttemptStat>): String? {
         val statById = stats.associateBy { it.tsumegoId }
-        val candidates = candidateIds.toSet()
+        val attempted = candidateIds.mapNotNull { statById[it] }
         return candidateIds.firstOrNull { it !in statById }
-            ?: candidateIds.firstOrNull { statById[it]?.succeeded == false }
-            ?: stats.filter { it.tsumegoId in candidates }.minByOrNull { it.lastAttemptDate }?.tsumegoId
+            ?: attempted.filterNot { it.lastSucceeded }.minByOrNull { it.lastAttemptDate }?.tsumegoId
+            ?: attempted.minByOrNull { it.lastAttemptDate }?.tsumegoId
     }
 
     /** A random never attempted problem, null when all were attempted. */
@@ -32,5 +32,25 @@ object LibraryTsumegoSelector {
     ): String? {
         val attempted = stats.mapTo(HashSet()) { it.tsumegoId }
         return candidateIds.filterNot { it in attempted }.randomOrNull(random)
+    }
+
+    /**
+     * Problems of a generated collection: never attempted ones first, then the others, each group shuffled.
+     *
+     * @param excludedIds problems already copied in a collection
+     * @return at most [count] problems, fewer when the rank has not enough left
+     */
+    fun forCollection(
+        candidateIds: List<String>,
+        stats: List<LibraryAttemptStat>,
+        excludedIds: Set<String>,
+        count: Int,
+        random: Random = Random,
+    ): List<String> {
+        val attempted = stats.mapTo(HashSet()) { it.tsumegoId }
+        val (neverAttempted, others) = candidateIds
+            .filterNot { it in excludedIds }
+            .partition { it !in attempted }
+        return (neverAttempted.shuffled(random) + others.shuffled(random)).take(count)
     }
 }

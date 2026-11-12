@@ -7,7 +7,7 @@ import com.mrsanglier.tsumegohero.data.model.game.Attempt
 import com.mrsanglier.tsumegohero.data.model.game.TrainingMode
 import com.mrsanglier.tsumegohero.data.model.training.ProblemProgress
 import com.mrsanglier.tsumegohero.localdatasources.room.collection.RoomUserTsumego
-import kotlinx.datetime.LocalDate
+import kotlin.time.Instant
 
 @Entity(
     tableName = "problem_progress",
@@ -27,14 +27,14 @@ data class RoomProblemProgress(
     val userTsumegoId: String,
     val consecutiveSuccess: Int,
     val lastResult: Attempt.Result,
-    val lastAttemptDay: LocalDate,
+    val lastAttemptAt: Instant,
 ) {
     fun toAppModel(): ProblemProgress = ProblemProgress(
         mode = mode,
         userTsumegoId = userTsumegoId,
         consecutiveSuccess = consecutiveSuccess,
         lastResult = lastResult,
-        lastAttemptDay = lastAttemptDay,
+        lastAttemptAt = lastAttemptAt,
     )
 
     companion object {
@@ -43,7 +43,7 @@ data class RoomProblemProgress(
             userTsumegoId = appModel.userTsumegoId,
             consecutiveSuccess = appModel.consecutiveSuccess,
             lastResult = appModel.lastResult,
-            lastAttemptDay = appModel.lastAttemptDay,
+            lastAttemptAt = appModel.lastAttemptAt,
         )
     }
 }

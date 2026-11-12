@@ -41,16 +41,14 @@ private fun ComputeSearchStateDelegateImpl.runEstimation(
     return attempts to state
 }
 
-// A consistent player: flash up to flashIndex, classical up to classicalIndex, difficult up to difficultIndex
+// A consistent player: solved in time up to classicalIndex, slowly up to slowIndex
 private fun player(
-    flashIndex: Int,
-    classicalIndex: Int = flashIndex,
-    difficultIndex: Int = classicalIndex,
+    classicalIndex: Int,
+    slowIndex: Int = classicalIndex,
 ): (Rank) -> Pair<Attempt.Result, Long> = { rank ->
     when (val index = Rank.entries.indexOf(rank)) {
-        in 0..flashIndex -> Attempt.Result.Success to 10_000L
         in 0..classicalIndex -> Attempt.Result.Success to 60_000L
-        in 0..difficultIndex -> Attempt.Result.Success to 300_000L
+        in 0..slowIndex -> Attempt.Result.Success to 300_000L
         else -> Attempt.Result.Failure to 60_000L
     }
 }
@@ -62,19 +60,15 @@ class ComputeSearchStateDelegateTest : FunSpec({
     val delegate = ComputeSearchStateDelegateImpl()
     val rank5kIndex = Rank.entries.indexOf(Rank.`5K`)
 
-    test("a consistent 5k player declared 10k converges in less than 20 problems, flash and difficult forced 1 kyu around classical") {
+    test("a consistent 5k player declared 10k converges in less than 20 problems") {
         val (attempts, state) = delegate.runEstimation(
             seedRank = Rank.`10K`,
-            answer = player(flashIndex = rank5kIndex),
+            answer = player(classicalIndex = rank5kIndex),
         )
 
         state.isFinished.shouldBeTrue()
         attempts.size shouldBeLessThanOrEqual 20
-        estimatedLevel(state) shouldBe Level(
-            flashRank = Rank.`6K`,
-            classicalRank = Rank.`5K`,
-            difficultRank = Rank.`4K`,
-        )
+        estimatedLevel(state) shouldBe Level(rank = Rank.`5K`)
     }
 
     test("a beginner failing everything converges quickly to the weakest rank") {
@@ -85,48 +79,34 @@ class ComputeSearchStateDelegateTest : FunSpec({
 
         state.isFinished.shouldBeTrue()
         attempts.size shouldBeLessThanOrEqual 8
-        estimatedLevel(state) shouldBe Level(
-            flashRank = Rank.entries.first(),
-            classicalRank = Rank.entries.first(),
-            difficultRank = Rank.`14K`,
-        )
+        estimatedLevel(state) shouldBe Level(rank = Rank.entries.first())
     }
 
     test("a player succeeding everything converges to the strongest rank") {
         val (attempts, state) = delegate.runEstimation(
             seedRank = Rank.`10K`,
-            answer = player(flashIndex = Rank.entries.lastIndex),
+            answer = player(classicalIndex = Rank.entries.lastIndex),
         )
 
         state.isFinished.shouldBeTrue()
         attempts.size shouldBeLessThanOrEqual 20
-        estimatedLevel(state) shouldBe Level(
-            flashRank = Rank.`6Dplus`,
-            classicalRank = Rank.entries.last(),
-            difficultRank = Rank.entries.last(),
-        )
+        estimatedLevel(state) shouldBe Level(rank = Rank.entries.last())
     }
 
-    test("slower tiers are estimated lower than faster ones from the same attempts") {
-        val flashIndex = Rank.entries.indexOf(Rank.`10K`)
+    test("successes slower than the precision time do not validate a rank") {
         val classicalIndex = Rank.entries.indexOf(Rank.`5K`)
-        val difficultIndex = Rank.entries.indexOf(Rank.`3K`)
+        val slowIndex = Rank.entries.indexOf(Rank.`3K`)
 
         val (_, state) = delegate.runEstimation(
             seedRank = Rank.`10K`,
             answer = player(
-                flashIndex = flashIndex,
                 classicalIndex = classicalIndex,
-                difficultIndex = difficultIndex,
+                slowIndex = slowIndex,
             ),
         )
 
         state.isFinished.shouldBeTrue()
-        estimatedLevel(state) shouldBe Level(
-            flashRank = Rank.`10K`,
-            classicalRank = Rank.`5K`,
-            difficultRank = Rank.`3K`,
-        )
+        estimatedLevel(state) shouldBe Level(rank = Rank.`5K`)
     }
 
     test("the problem cap forces the estimation to finish") {
@@ -140,7 +120,7 @@ class ComputeSearchStateDelegateTest : FunSpec({
         state.isFinished.shouldBeTrue()
     }
 
-    test("two skips fail the block for the three tiers") {
+    test("two skips fail the block for every tier") {
         val attempts = listOf(
             attempt(Rank.`10K`, Attempt.Result.Skip, timeMs = 10_000L, index = 0),
             attempt(Rank.`10K`, Attempt.Result.Skip, timeMs = 10_000L, index = 1),
@@ -173,15 +153,15 @@ class ComputeSearchStateDelegateTest : FunSpec({
 
     test("tier thresholds apply to the average time of the solved problems of the block") {
         val attempts = listOf(
-            attempt(Rank.`10K`, Attempt.Result.Success, timeMs = 15_000L, index = 0),
-            attempt(Rank.`10K`, Attempt.Result.Success, timeMs = 22_000L, index = 1),
+            attempt(Rank.`10K`, Attempt.Result.Success, timeMs = 110_000L, index = 0),
+            attempt(Rank.`10K`, Attempt.Result.Success, timeMs = 125_000L, index = 1),
         )
 
         val state = delegate.computeSearchState(attempts, seedRank = Rank.`10K`)
 
-        // one problem exceeds 20s but the block average (18.5s) validates the flash tier
+        // one problem exceeds 2 min but the block average (117.5s) validates the classical tier
         state.brackets
-            .getValue(RankEstimationSearchState.Tier.Flash)
+            .getValue(RankEstimationSearchState.Tier.Classical)
             .lastValidated shouldBe Rank.`10K`
     }
 

@@ -11,6 +11,7 @@ kotlin {
             implementation(projects.kmp.core)
             implementation(projects.kmp.data)
             implementation(projects.kmp.repository)
+            implementation(projects.kmp.domain.common)
         }
         commonTest.dependencies {
             // Unit test

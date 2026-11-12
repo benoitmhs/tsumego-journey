@@ -138,7 +138,7 @@ class RankEstimationViewModel(
                     _navEvent.value = estimatedLevel
                         ?.let { RankEstimationNavEvent.Result(it) }
                         ?: RankEstimationNavEvent.Back
-                    println("flash: ${estimatedLevel?.flashRank} | classical: ${estimatedLevel?.classicalRank} | difficile: ${estimatedLevel?.difficultRank}")
+                    println("rank: ${estimatedLevel?.rank}")
                 }
             },
             onError = {

@@ -13,6 +13,8 @@ internal data class CollectionDetailViewModelState(
     val isEditMode: Boolean = false,
     /** Collection name being edited in the top bar (edit mode only) */
     val editedName: String? = null,
+    /** null when the collection is not studied */
+    val studyPanel: StudyPanelState? = null,
 )
 
 @Immutable
@@ -22,4 +24,6 @@ internal data class TsumegoGridItemState(
     val difficulty: TextSpec?,
     val boardSize: BoardSize,
     val boardUiState: BoardUiState,
+    /** Failed again and again in reflex review */
+    val isLeech: Boolean = false,
 )

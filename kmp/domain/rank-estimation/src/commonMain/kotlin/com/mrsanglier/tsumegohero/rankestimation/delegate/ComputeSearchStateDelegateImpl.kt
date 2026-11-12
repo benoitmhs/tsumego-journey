@@ -117,7 +117,7 @@ class ComputeSearchStateDelegateImpl : ComputeSearchStateDelegate {
     }
 }
 
-private val searchPriority = listOf(Tier.Classical, Tier.Difficult, Tier.Flash)
+private val searchPriority = listOf(Tier.Classical)
 
 private const val NO_LO = -1
 private val NO_HI = Rank.entries.size
@@ -158,9 +158,7 @@ private class MutableBracket(val tier: Tier) {
 
 private val Tier.timeLimit: Duration
     get() = when (this) {
-        Tier.Flash -> Config.Game.FLASH_TIME
         Tier.Classical -> Config.Game.CLASSICAL_TIME
-        Tier.Difficult -> Config.Game.DIFFICULT_TIME
     }
 
 private val Rank.index: Int get() = Rank.entries.indexOf(this)

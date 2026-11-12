@@ -7,25 +7,67 @@ import androidx.room.Upsert
 import com.mrsanglier.tsumegohero.data.model.game.TrainingMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
+import kotlin.time.Instant
 
 @Dao
 interface TrainingProgressDao {
 
-    // Reference collection
+    // Study mode of the collections
 
-    @Query("SELECT * FROM training_selection WHERE mode = :mode LIMIT 1")
-    fun observeSelection(mode: TrainingMode): Flow<RoomTrainingSelection?>
+    @Query("UPDATE collection SET trainingMode = :mode, studyStartedAt = :startedAt WHERE id = :collectionId")
+    suspend fun updateStudyMode(collectionId: String, mode: TrainingMode?, startedAt: Instant?)
 
-    @Upsert
-    suspend fun upsertSelection(selection: RoomTrainingSelection)
+    /** Attributes [mode] to the collection (null: not studied), forgetting the progress of [previousMode]. */
+    @Transaction
+    suspend fun changeStudyMode(
+        collectionId: String,
+        previousMode: TrainingMode?,
+        mode: TrainingMode?,
+        startedAt: Instant?,
+    ) {
+        when (previousMode) {
+            null -> Unit
+            TrainingMode.Flash -> deleteCardsOfCollection(collectionId)
+            TrainingMode.Classical, TrainingMode.Difficult -> deleteProgressOfCollection(previousMode, collectionId)
+        }
+        updateStudyMode(collectionId, mode, startedAt)
+    }
 
-    @Query("DELETE FROM training_selection WHERE mode = :mode")
-    suspend fun deleteSelection(mode: TrainingMode)
+    /** Moves a studied collection at the end of its mode pile. */
+    @Query("UPDATE collection SET studyStartedAt = :startedAt WHERE id = :collectionId AND trainingMode IS NOT NULL")
+    suspend fun restartStudy(collectionId: String, startedAt: Instant)
+
+    @Query(
+        """
+        SELECT
+            t.collectionId AS collectionId,
+            p.mode AS mode,
+            p.consecutiveSuccess AS consecutiveSuccess,
+            COUNT(*) AS count
+        FROM problem_progress p
+        INNER JOIN user_tsumego t ON t.id = p.userTsumegoId
+        GROUP BY t.collectionId, p.mode, p.consecutiveSuccess
+    """
+    )
+    fun observeProgressCounts(): Flow<List<RoomCollectionProgressCount>>
+
+    @Query(
+        """
+        SELECT t.collectionId AS collectionId, c.status AS status, COUNT(*) AS count
+        FROM srs_card c
+        INNER JOIN user_tsumego t ON t.id = c.userTsumegoId
+        GROUP BY t.collectionId, c.status
+    """
+    )
+    fun observeStudiedCounts(): Flow<List<RoomCollectionStudiedCount>>
 
     // Problem progress
 
     @Upsert
     suspend fun upsertProgress(progress: RoomProblemProgress)
+
+    @Query("SELECT * FROM problem_progress WHERE mode = :mode AND userTsumegoId = :userTsumegoId LIMIT 1")
+    suspend fun getProgress(mode: TrainingMode, userTsumegoId: String): RoomProblemProgress?
 
     @Query(
         """
@@ -56,15 +98,44 @@ interface TrainingProgressDao {
     @Query("SELECT * FROM srs_card WHERE userTsumegoId = :userTsumegoId LIMIT 1")
     suspend fun getCard(userTsumegoId: String): RoomSrsCard?
 
-    /** Review pile of [day]: overdue first, then the least assimilated (shortest interval). */
+    /**
+     * Review pile of [day], of one collection or of all ([collectionId] null):
+     * overdue first, then the least assimilated (shortest interval).
+     */
     @Query(
         """
-        SELECT * FROM srs_card
-        WHERE status = 'Active' AND dueDay <= :day
-        ORDER BY dueDay ASC, intervalDays ASC
+        SELECT c.userTsumegoId AS userTsumegoId, t.collectionId AS collectionId, col.name AS collectionName
+        FROM srs_card c
+        INNER JOIN user_tsumego t ON t.id = c.userTsumegoId
+        INNER JOIN collection col ON col.id = t.collectionId
+        WHERE c.status = 'Active' AND c.dueDay <= :day
+        AND (:collectionId IS NULL OR t.collectionId = :collectionId)
+        ORDER BY c.dueDay ASC, c.intervalDays ASC
     """
     )
-    fun observeDueCards(day: LocalDate): Flow<List<RoomSrsCard>>
+    suspend fun getDueReviews(day: LocalDate, collectionId: String?): List<RoomDueReview>
+
+    @Query("SELECT COUNT(*) FROM srs_card WHERE status = 'Active' AND dueDay <= :day")
+    fun observeDueCount(day: LocalDate): Flow<Int>
+
+    @Query(
+        """
+        SELECT MIN(c.dueDay) FROM srs_card c
+        INNER JOIN user_tsumego t ON t.id = c.userTsumegoId
+        WHERE c.status = 'Active' AND t.collectionId = :collectionId
+    """
+    )
+    suspend fun getNextDueDay(collectionId: String): LocalDate?
+
+    /** Problems of the collection failed again and again in review. */
+    @Query(
+        """
+        SELECT c.userTsumegoId FROM srs_card c
+        INNER JOIN user_tsumego t ON t.id = c.userTsumegoId
+        WHERE t.collectionId = :collectionId AND c.lapses >= :minLapses
+    """
+    )
+    fun observeLeechIds(collectionId: String, minLapses: Int): Flow<List<String>>
 
     /** Problems of the collection never studied, in display order. */
     @Query(
@@ -76,6 +147,14 @@ interface TrainingProgressDao {
     """
     )
     suspend fun getUnstudiedTsumegoIds(collectionId: String): List<String>
+
+    @Query(
+        """
+        DELETE FROM srs_card
+        WHERE userTsumegoId IN (SELECT id FROM user_tsumego WHERE collectionId = :collectionId)
+    """
+    )
+    suspend fun deleteCardsOfCollection(collectionId: String)
 
     @Query("DELETE FROM srs_card WHERE userTsumegoId = :userTsumegoId")
     suspend fun deleteCardOfTsumego(userTsumegoId: String)
@@ -89,9 +168,6 @@ interface TrainingProgressDao {
 
     // Clean
 
-    @Query("DELETE FROM training_selection")
-    suspend fun cleanSelections()
-
     @Query("DELETE FROM problem_progress")
     suspend fun cleanProgress()
 
@@ -100,7 +176,6 @@ interface TrainingProgressDao {
 
     @Transaction
     suspend fun clean() {
-        cleanSelections()
         cleanProgress()
         cleanCards()
     }

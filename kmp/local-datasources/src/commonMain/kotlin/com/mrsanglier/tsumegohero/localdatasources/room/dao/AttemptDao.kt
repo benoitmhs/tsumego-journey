@@ -26,12 +26,15 @@ interface AttemptDao {
     )
     suspend fun getTsumegoSolvedCount(): Int
 
-    /** One row per attempted problem of the bundled database at [rank]. */
+    /**
+     * One row per attempted problem of the bundled database at [rank].
+     * With MAX(date), SQLite takes the bare `result` from the most recent attempt.
+     */
     @Query(
         """
         SELECT
             tsumegoId,
-            MAX(result = 'Success') AS succeeded,
+            result = 'Success' AS lastSucceeded,
             MAX(date) AS lastAttemptDate
         FROM attempt
         WHERE tsumegoSource = 'Library' AND rank = :rank
@@ -49,13 +52,16 @@ interface AttemptDao {
     @Query(
         """
         SELECT * FROM attempt
-        WHERE context LIKE 'TRAINING:%'
+        WHERE (context LIKE 'TRAINING:%' OR context = 'RANKING')
         AND date >= :startOfDay
         AND date < :endOfDay
         ORDER BY date ASC
     """
     )
     fun observeTrainingAttempts(startOfDay: Instant, endOfDay: Instant): Flow<List<RoomAttempt>>
+
+    @Query("SELECT * FROM attempt WHERE context = :gameContext ORDER BY date DESC LIMIT :limit")
+    fun observeLastAttempts(gameContext: GameContext, limit: Int): Flow<List<RoomAttempt>>
 
     @Query("SELECT * FROM attempt WHERE context = :gameContext ORDER BY date DESC LIMIT :limit")
     suspend fun getLastAttempts(gameContext: GameContext, limit: Int): List<RoomAttempt>

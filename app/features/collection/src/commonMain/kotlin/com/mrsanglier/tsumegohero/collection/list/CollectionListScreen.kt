@@ -19,7 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mrsanglier.tsumegohero.app.coreui.resources.collection_fab_generate
 import com.mrsanglier.tsumegohero.app.coreui.resources.collection_fab_import
+import com.mrsanglier.tsumegohero.app.coreui.resources.ic_auto_awesome
 import com.mrsanglier.tsumegohero.app.coreui.resources.collection_fab_newCollection
 import com.mrsanglier.tsumegohero.app.coreui.resources.collection_list_empty_message
 import com.mrsanglier.tsumegohero.app.coreui.resources.collection_list_empty_title
@@ -34,6 +36,9 @@ import com.mrsanglier.tsumegohero.app.coreui.resources.ic_close
 import com.mrsanglier.tsumegohero.app.coreui.resources.ic_edit
 import com.mrsanglier.tsumegohero.collection.common.EditionItemLayout
 import com.mrsanglier.tsumegohero.collection.common.EmptyState
+import com.mrsanglier.tsumegohero.collection.common.StudyModeBadge
+import com.mrsanglier.tsumegohero.coreui.componants.iconbutton.FOIconButton
+import com.mrsanglier.tsumegohero.app.coreui.resources.ic_play
 import com.mrsanglier.tsumegohero.coreui.componants.fabmenu.THFabMenu
 import com.mrsanglier.tsumegohero.coreui.componants.fabmenu.rememberHideOnScrollState
 import com.mrsanglier.tsumegohero.coreui.componants.fabmenu.THFabMenuItem
@@ -73,6 +78,7 @@ fun CollectionListRoute(
     safeNavigation(viewModel.navEvent, viewModel::consumeNavigation) { event ->
         when (event) {
             is CollectionListViewModel.NavEvent.Collection -> navScope.navigateToCollection(event.collectionId, event.collectionName)
+            is CollectionListViewModel.NavEvent.Training -> navScope.navigateToTraining(event.collectionId, event.mode)
         }
     }
 
@@ -91,6 +97,11 @@ fun CollectionListRoute(
                     label = THString.collection_fab_newCollection.toTextSpec(),
                     icon = THDrawable.ic_library_add.toIconSpec(),
                     onClick = viewModel::openNewCollection,
+                ),
+                THFabMenuItem(
+                    label = THString.collection_fab_generate.toTextSpec(),
+                    icon = THDrawable.ic_auto_awesome.toIconSpec(),
+                    onClick = viewModel::openGenerator,
                 ),
                 THFabMenuItem(
                     label = THString.collection_fab_import.toTextSpec(),
@@ -210,10 +221,14 @@ private fun CollectionCellContent(item: CollectionItemState, isEditMode: Boolean
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(THTheme.spacing.medium),
     ) {
-        THDrawable.ic_book_open_filled.toIconSpec().Content(
-            iconSize = IconSize.Medium,
-            tint = THTheme.colors.contentTint,
-        )
+        if (item.studyBadge == null) {
+            THDrawable.ic_book_open_filled.toIconSpec().Content(
+                iconSize = IconSize.Medium,
+                tint = THTheme.colors.contentTint,
+            )
+        } else {
+            StudyModeBadge(state = item.studyBadge)
+        }
         Column(modifier = Modifier.weight(1f)) {
             THText(
                 text = item.name,
@@ -226,8 +241,15 @@ private fun CollectionCellContent(item: CollectionItemState, isEditMode: Boolean
             )
         }
         // The delete button takes this place in edit mode
-        if (!isEditMode) {
-            THDrawable.ic_next.toIconSpec().Content(
+        when {
+            isEditMode -> Unit
+            item.studyBadge != null -> FOIconButton(
+                icon = THDrawable.ic_play.toIconSpec(),
+                onClick = item.onPlay,
+                enabled = item.onPlay != null,
+            )
+
+            else -> THDrawable.ic_next.toIconSpec().Content(
                 iconSize = IconSize.Small,
                 tint = THTheme.colors.contentSecondary,
             )

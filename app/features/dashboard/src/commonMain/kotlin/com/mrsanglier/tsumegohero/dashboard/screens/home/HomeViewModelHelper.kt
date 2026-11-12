@@ -1,18 +1,24 @@
 package com.mrsanglier.tsumegohero.dashboard.screens.home
 
-import androidx.compose.ui.util.fastCoerceAtLeast
 import com.mrsanglier.tsumegohero.app.coreui.resources.fire_blue
 import com.mrsanglier.tsumegohero.app.coreui.resources.fire_grey
 import com.mrsanglier.tsumegohero.app.coreui.resources.fire_orange
-import com.mrsanglier.tsumegohero.coreui.componants.button.ButtonStyle
-import com.mrsanglier.tsumegohero.coreui.componants.button.THButtonState
+import com.mrsanglier.tsumegohero.app.coreui.resources.home_status_none
+import com.mrsanglier.tsumegohero.app.coreui.resources.home_status_ranking
+import com.mrsanglier.tsumegohero.app.coreui.resources.home_status_ranking_unranked
+import com.mrsanglier.tsumegohero.app.coreui.resources.home_status_reflex_learning
+import com.mrsanglier.tsumegohero.app.coreui.resources.home_status_reflex_none
+import com.mrsanglier.tsumegohero.coreui.componants.text.TextSpec
 import com.mrsanglier.tsumegohero.coreui.extension.toTextSpec
 import com.mrsanglier.tsumegohero.coreui.resources.THDrawable
+import com.mrsanglier.tsumegohero.coreui.resources.THString
 import com.mrsanglier.tsumegohero.dashboard.screens.home.composable.DailyStreakCellData
-import com.mrsanglier.tsumegohero.dashboard.screens.home.composable.ProblemStreakProgressBarData
-import com.mrsanglier.tsumegohero.dashboard.screens.home.composable.RankProgressBarData
+import com.mrsanglier.tsumegohero.data.model.game.TrainingMode
 import com.mrsanglier.tsumegohero.data.model.user.DailyStreak
-import com.mrsanglier.tsumegohero.data.model.objective.ProgressData
+import com.mrsanglier.tsumegohero.domain.training.model.StudiedCollection
+import com.mrsanglier.tsumegohero.domain.training.model.TrainingOverview
+import com.mrsanglier.tsumegohero.game.model.RankingStatus
+import kotlin.math.roundToInt
 
 internal fun DailyStreak.toCellData(): DailyStreakCellData {
     val imageRes = when (status) {
@@ -33,49 +39,25 @@ internal fun DailyStreak.toCellData(): DailyStreakCellData {
     )
 }
 
-internal fun ProgressData.getRankProgressBarData(): RankProgressBarData =
-    RankProgressBarData(
-        label = this.rank.rawValue.lowercase().toTextSpec(),
-        progress = (rankStepCompleted / rankStepRequired.toFloat())
-            .fastCoerceAtLeast(0.005f),
-    )
-
-internal fun ProgressData.getProblemStreakData(): ProblemStreakProgressBarData =
-    ProblemStreakProgressBarData(
-        streak = problemStreak,
-        total = problemStreakRequired,
-    )
-
-internal fun HomeViewModel.getMainAction(
-    rankIsNull: Boolean,
-    estimationInProgress: Boolean,
-) = when {
-    !rankIsNull -> THButtonState(
-        text = "Solve Tsumego".toTextSpec(), // TODO: loco
-        onClick = ::startTsumego,
-        style = ButtonStyle.Primary,
-    )
-
-    estimationInProgress -> THButtonState(
-        text = "Continue the test".toTextSpec(), // TODO: loco
-        onClick = ::continueRankEstimation,
-        style = ButtonStyle.Primary,
-    )
-
-    else -> THButtonState(
-        text = "Choose my Rank".toTextSpec(), // TODO: loco
-        onClick = ::openRankBottomSheet,
-        style = ButtonStyle.Primary,
-    )
+/** Where the study mode stands: its current collection, if any. */
+internal fun TrainingOverview.status(mode: TrainingMode): TextSpec {
+    val collection = currentCollections[mode]
+    return when {
+        collection == null && mode == TrainingMode.Flash -> THString.home_status_reflex_none.toTextSpec()
+        collection == null -> THString.home_status_none.toTextSpec()
+        mode == TrainingMode.Flash -> THString.home_status_reflex_learning.toTextSpec(collection.label())
+        else -> collection.label().toTextSpec()
+    }
 }
+
+/** Rank and progress toward the next promotion. */
+internal fun RankingStatus.status(): TextSpec =
+    rank?.let { THString.home_status_ranking.toTextSpec(it.rawValue.lowercase(), successCount, windowSize) }
+        ?: THString.home_status_ranking_unranked.toTextSpec()
+
+private fun StudiedCollection.label(): String = "$name · ${(study.progress * 100).roundToInt()} %"
 
 internal object PlaceHolder {
     val DailyStreak: DailyStreakCellData
         get() = DailyStreakCellData(imageRes = THDrawable.fire_grey, text = "-".toTextSpec(), alpha = 0.5f)
-
-    val RankProgressBar: RankProgressBarData
-        get() = RankProgressBarData(label = "-".toTextSpec(), progress = 0f)
-
-    val ProblemStreak: ProblemStreakProgressBarData
-        get() = ProblemStreakProgressBarData(streak = 0, total = 10)
 }

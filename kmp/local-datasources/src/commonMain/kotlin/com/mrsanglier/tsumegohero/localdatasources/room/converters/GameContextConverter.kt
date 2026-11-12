@@ -5,29 +5,34 @@ import com.mrsanglier.tsumegohero.data.model.game.GameContext
 import com.mrsanglier.tsumegohero.data.model.game.TrainingMode
 import com.mrsanglier.tsumegohero.data.model.game.TrainingPhase
 
-internal const val RANK_ESTIMATION = "RANK_ESTIMATION"
+internal const val RankEstimationContext = "RANK_ESTIMATION"
+internal const val RankingContext = "RANKING"
 
 /** Stored prefix of every training context, used by `LIKE` queries. */
-internal const val TRAINING = "TRAINING"
-private const val SEPARATOR = ":"
+internal const val TrainingContextPrefix = "TRAINING"
+private const val ContextSeparator = ":"
 
-/** Format: `RANK_ESTIMATION` or `TRAINING:<mode>:<phase>`. */
+/** Format: `RANK_ESTIMATION`, `RANKING` or `TRAINING:<mode>:<phase>`. */
 class GameContextConverter {
 
     @TypeConverter
     fun fromGameContext(context: GameContext): String = when (context) {
-        is GameContext.RankEstimation -> RANK_ESTIMATION
-        is GameContext.Training -> listOf(TRAINING, context.trainingMode.name, context.phase.name)
-            .joinToString(SEPARATOR)
+        is GameContext.RankEstimation -> RankEstimationContext
+        is GameContext.Ranking -> RankingContext
+        is GameContext.Training -> listOf(TrainingContextPrefix, context.trainingMode.name, context.phase.name)
+            .joinToString(ContextSeparator)
     }
 
     @TypeConverter
     fun toGameContext(value: String): GameContext {
-        if (value == RANK_ESTIMATION) return GameContext.RankEstimation
-        val (_, mode, phase) = value.split(SEPARATOR)
-        return GameContext.Training(
-            trainingMode = TrainingMode.valueOf(mode),
-            phase = TrainingPhase.valueOf(phase),
-        )
+        val parts = value.split(ContextSeparator)
+        return when (value) {
+            RankEstimationContext -> GameContext.RankEstimation
+            RankingContext -> GameContext.Ranking
+            else -> GameContext.Training(
+                trainingMode = TrainingMode.valueOf(parts[1]),
+                phase = TrainingPhase.valueOf(parts[2]),
+            )
+        }
     }
 }

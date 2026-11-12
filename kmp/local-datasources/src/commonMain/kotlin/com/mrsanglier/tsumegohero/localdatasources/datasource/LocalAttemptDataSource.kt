@@ -27,7 +27,7 @@ class LocalAttemptDataSource(
         dao.getLibraryAttemptStats(rank.rawValue).map {
             LibraryAttemptStat(
                 tsumegoId = it.tsumegoId,
-                succeeded = it.succeeded,
+                lastSucceeded = it.lastSucceeded,
                 lastAttemptDate = it.lastAttemptDate,
             )
         }
@@ -42,6 +42,9 @@ class LocalAttemptDataSource(
     fun observeTrainingAttempts(startOfDay: Instant, endOfDay: Instant): Flow<List<Attempt>> =
         dao.observeTrainingAttempts(startOfDay = startOfDay, endOfDay = endOfDay)
             .map { attempts -> attempts.map { it.toAppModel() } }
+
+    fun observeLastAttempts(gameContext: GameContext, limit: Int): Flow<List<Attempt>> =
+        dao.observeLastAttempts(gameContext = gameContext, limit = limit).map { attempts -> attempts.map { it.toAppModel() } }
 
     suspend fun getLastAttempts(gameContext: GameContext, limit: Int): List<Attempt> =
         dao.getLastAttempts(gameContext = gameContext, limit = limit).map { it.toAppModel() }

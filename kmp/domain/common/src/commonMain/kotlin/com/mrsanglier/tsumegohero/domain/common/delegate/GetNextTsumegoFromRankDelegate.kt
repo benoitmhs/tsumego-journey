@@ -17,7 +17,7 @@ class GetNextTsumegoFromRankDelegateImpl(
 ) : GetNextTsumegoFromRankDelegate {
 
     override suspend fun getNextTsumegoFromRank(rank: Rank): RawTsumego? {
-        val id = LibraryTsumegoSelector.nextForTraining(
+        val id = LibraryTsumegoSelector.nextForRanking(
             candidateIds = tsumegoRepository.getIdsByRank(rank),
             stats = attemptRepository.getLibraryAttemptStats(rank),
         ) ?: return null

@@ -14,9 +14,15 @@ class ObserveCurrentDailyObjectiveUseCase(
 ) : ObserveDailyObjectiveDelegate by observeDailyObjectiveDelegateImpl {
 
     operator fun invoke(trainingMode: TrainingMode): Flow<List<Attempt.Result?>> =
+        observe { it.attemptsFor(trainingMode) }
+
+    fun ranking(): Flow<List<Attempt.Result?>> =
+        observe { it.rankingProblemResults }
+
+    private fun observe(attempts: (DailyObjective) -> List<Attempt?>): Flow<List<Attempt.Result?>> =
         observeDailyObjective()
             .map { objective ->
-                objective.attemptsFor(trainingMode).map { attempt -> attempt?.result }
+                attempts(objective).map { attempt -> attempt?.result }
             }
             .distinctUntilChanged { old, new ->
                 old.count { it != null } == new.count { it != null }

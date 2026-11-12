@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import com.mrsanglier.tsumegohero.coreui.navigation.DashboardTab
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
@@ -32,6 +34,18 @@ fun DashboardRoute(
     val navController = rememberNavController()
     val currentDestination = navController.currentBackStackEntryAsState().value?.destination
     val bottomSheet by viewModel.bottomSheet.collectAsStateWithLifecycle()
+
+    val requestedTab by viewModel.requestedTab.collectAsStateWithLifecycle()
+    LaunchedEffect(requestedTab) {
+        val tab = requestedTab ?: return@LaunchedEffect
+        val item = when (tab) {
+            DashboardTab.Play -> DashboardNavItem.Play
+            DashboardTab.Collections -> DashboardNavItem.Collection
+        }
+        item.getNavigationBarItemData(navController = navController, currentDestination = currentDestination)
+            .onClick()
+        viewModel.consumeRequestedTab()
+    }
 
     val items = remember(navController, currentDestination) {
         listOf(
@@ -66,14 +80,17 @@ fun DashboardRoute(
                 HomeDestination.composable(
                     navGraphBuilder = this,
                     navScope = HomeNavScope(
-                        navigateToTraining = navScope.navigateToTraining,
-                        navigateToRankEstimation = navScope.navigateToRankEstimation,
+                        navigateToTraining = { trainingMode -> navScope.navigateToTraining(trainingMode, null) },
+                        navigateToRanking = navScope.navigateToRanking,
                     )
                 )
                 CollectionListDestination.composable(
                     navGraphBuilder = this,
                     navScope = CollectionListNavScope(
                         navigateToCollection = navScope.navigateToCollection,
+                        navigateToTraining = { collectionId, trainingMode ->
+                            navScope.navigateToTraining(trainingMode, collectionId)
+                        },
                     ),
                 )
             }

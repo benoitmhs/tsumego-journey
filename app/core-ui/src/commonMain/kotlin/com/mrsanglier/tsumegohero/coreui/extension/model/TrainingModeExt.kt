@@ -6,8 +6,11 @@ import com.mrsanglier.tsumegohero.app.coreui.resources.ic_brain
 import com.mrsanglier.tsumegohero.app.coreui.resources.ic_flash
 import com.mrsanglier.tsumegohero.app.coreui.resources.ic_puzzle
 import com.mrsanglier.tsumegohero.app.coreui.resources.training_mode_classical
+import com.mrsanglier.tsumegohero.app.coreui.resources.training_mode_classical_description
 import com.mrsanglier.tsumegohero.app.coreui.resources.training_mode_difficult
+import com.mrsanglier.tsumegohero.app.coreui.resources.training_mode_difficult_description
 import com.mrsanglier.tsumegohero.app.coreui.resources.training_mode_flash
+import com.mrsanglier.tsumegohero.app.coreui.resources.training_mode_flash_description
 import com.mrsanglier.tsumegohero.coreui.componants.icon.IconSpec
 import com.mrsanglier.tsumegohero.coreui.componants.text.TextSpec
 import com.mrsanglier.tsumegohero.coreui.extension.toIconSpec
@@ -34,4 +37,10 @@ fun TrainingMode.label(): TextSpec = when (this) {
     TrainingMode.Flash -> THString.training_mode_flash
     TrainingMode.Classical -> THString.training_mode_classical
     TrainingMode.Difficult -> THString.training_mode_difficult
+}.toTextSpec()
+
+fun TrainingMode.description(): TextSpec = when (this) {
+    TrainingMode.Flash -> THString.training_mode_flash_description
+    TrainingMode.Classical -> THString.training_mode_classical_description
+    TrainingMode.Difficult -> THString.training_mode_difficult_description
 }.toTextSpec()

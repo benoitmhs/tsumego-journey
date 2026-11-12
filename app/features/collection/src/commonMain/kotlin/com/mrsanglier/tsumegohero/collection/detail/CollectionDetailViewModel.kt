@@ -33,10 +33,27 @@ import com.mrsanglier.tsumegohero.domain.collection.model.UserTsumegoPreview
 import com.mrsanglier.tsumegohero.domain.collection.usecase.ImportUserTsumegoUseCase
 import com.mrsanglier.tsumegohero.domain.collection.usecase.ObserveCollectionDetailUseCase
 import com.mrsanglier.tsumegohero.game.game.section.BoardUiState
+import com.mrsanglier.tsumegohero.app.coreui.resources.collection_study_change_confirm
+import com.mrsanglier.tsumegohero.app.coreui.resources.collection_study_change_title
+import com.mrsanglier.tsumegohero.app.coreui.resources.collection_study_lostProgress_message
+import com.mrsanglier.tsumegohero.app.coreui.resources.collection_study_stop_confirm
+import com.mrsanglier.tsumegohero.app.coreui.resources.collection_study_stop_title
+import com.mrsanglier.tsumegohero.coreui.componants.modalbottomsheet.THModalBottomSheetState
+import com.mrsanglier.tsumegohero.coreui.extension.model.label
+import com.mrsanglier.tsumegohero.data.model.game.TrainingMode
+import com.mrsanglier.tsumegohero.domain.training.model.CollectionStudy
+import com.mrsanglier.tsumegohero.domain.training.usecase.ObserveCollectionStudiesUseCase
+import com.mrsanglier.tsumegohero.domain.training.usecase.ObserveLeechProblemsUseCase
+import com.mrsanglier.tsumegohero.domain.training.usecase.RequeueFinishedCollectionUseCase
+import com.mrsanglier.tsumegohero.domain.training.usecase.SetCollectionStudyModeUseCase
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.onEach
+import com.mrsanglier.tsumegohero.collection.common.StudyModeBadgeState
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import io.github.vinceglb.filekit.PlatformFile
@@ -51,7 +68,11 @@ class CollectionDetailViewModel(
     private val deleteUserTsumegoUseCase: DeleteUserTsumegoUseCase,
     private val renameCollectionUseCase: RenameCollectionUseCase,
     private val alertDialogManager: AlertDialogManager,
+    private val setCollectionStudyModeUseCase: SetCollectionStudyModeUseCase,
+    private val requeueFinishedCollectionUseCase: RequeueFinishedCollectionUseCase,
     observeCollectionDetailUseCase: ObserveCollectionDetailUseCase,
+    observeCollectionStudiesUseCase: ObserveCollectionStudiesUseCase,
+    observeLeechProblemsUseCase: ObserveLeechProblemsUseCase,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -65,6 +86,12 @@ class CollectionDetailViewModel(
     private val editedName = MutableStateFlow<String?>(null)
     private var collectionName: String? = null
 
+    /** Current study of the collection, null when it is not studied */
+    private var study: CollectionStudy? = null
+
+    private val _bottomSheet = MutableStateFlow<THModalBottomSheetState?>(null)
+    internal val bottomSheet: StateFlow<THModalBottomSheetState?> = _bottomSheet.asStateFlow()
+
     internal val uiState: StateFlow<CollectionDetailViewModelState> =
         combine(
             observeCollectionDetailUseCase(args.collectionId)
@@ -75,12 +102,23 @@ class CollectionDetailViewModel(
                 },
             isEditMode,
             editedName,
-        ) { detail, isEditMode, editedName ->
+            observeCollectionStudiesUseCase().map { studies -> studies[args.collectionId] }.onEach { study = it },
+            observeLeechProblemsUseCase(args.collectionId),
+        ) { detail, isEditMode, editedName, study, leechIds ->
             CollectionDetailViewModelState(
                 title = (detail?.collection?.name ?: args.collectionName)?.toTextSpec(),
-                problems = detail?.problems?.mapIndexed { index, problem -> problem.toItemState(index) },
+                problems = detail?.problems?.mapIndexed { index, problem ->
+                    problem.toItemState(index).copy(isLeech = problem.id in leechIds)
+                },
                 isEditMode = isEditMode,
                 editedName = editedName.takeIf { isEditMode },
+                studyPanel = study?.let { study ->
+                    StudyPanelState(
+                        badge = StudyModeBadgeState.of(study),
+                        progressPercent = (study.progress * 100).roundToInt(),
+                        canStart = study.problemCount > 0,
+                    )
+                },
             )
         }
             .stateIn(
@@ -89,6 +127,66 @@ class CollectionDetailViewModel(
                 SharingStarted.Lazily,
                 CollectionDetailViewModelState(title = args.collectionName?.toTextSpec()),
             )
+
+    internal fun openStudy() {
+        _bottomSheet.value = StudyModeBottomSheet(
+            study = study,
+            onModeSelected = ::onStudyModeSelected,
+            onDismiss = { _bottomSheet.value = null },
+        )
+    }
+
+    /** Changing or stopping the study loses the progress of the current mode: confirmed first when there is some. */
+    private fun onStudyModeSelected(mode: TrainingMode?) {
+        val currentStudy = study
+        if (mode == currentStudy?.mode) return
+        if (currentStudy == null || !currentStudy.hasProgress) {
+            setStudyMode(mode)
+            return
+        }
+
+        alertDialogManager.showDialog(
+            DefaultAlertDialog(
+                title = if (mode == null) {
+                    THString.collection_study_stop_title.toTextSpec()
+                } else {
+                    THString.collection_study_change_title.toTextSpec()
+                },
+                description = THString.collection_study_lostProgress_message.toTextSpec(currentStudy.mode.label()),
+                actions = listOf(
+                    CommonAlertDialogAction.cancel(),
+                    AlertDialogAction(
+                        text = if (mode == null) {
+                            THString.collection_study_stop_confirm.toTextSpec()
+                        } else {
+                            THString.collection_study_change_confirm.toTextSpec()
+                        },
+                        type = AlertDialogAction.Type.Dangerous,
+                        onClick = { setStudyMode(mode) },
+                    ),
+                ),
+            ),
+        )
+    }
+
+    private fun setStudyMode(mode: TrainingMode?) {
+        viewModelScope.launch {
+            setCollectionStudyModeUseCase(collectionId = args.collectionId, mode = mode).handleResult(
+                onSuccess = {},
+                onError = snackbarManager::showError,
+            )
+        }
+    }
+
+    /** Trains on this collection alone, in its mode. */
+    internal fun startStudy() {
+        val mode = study?.mode ?: return
+        navEvent.value = NavEvent.Training(collectionId = args.collectionId, mode = mode)
+    }
+
+    internal fun stopStudy() {
+        onStudyModeSelected(null)
+    }
 
     internal fun addManually() {
         navEvent.value = NavEvent.TsumegoEdition(collectionId = args.collectionId, tsumegoId = null)
@@ -169,18 +267,20 @@ class CollectionDetailViewModel(
                 val failedFiles = mutableListOf<String>()
                 var importedCount = 0
 
-                files.forEach { file ->
-                    val result = try {
-                        importUserTsumegoUseCase(
-                            collectionId = args.collectionId,
-                            fileName = file.nameWithoutExtension,
-                            sgf = file.readString(),
-                        )
-                    } catch (e: Exception) {
-                        Logger.e(e) { "Cannot read ${file.name}" }
-                        null
+                requeueFinishedCollectionUseCase(args.collectionId) {
+                    files.forEach { file ->
+                        val result = try {
+                            importUserTsumegoUseCase(
+                                collectionId = args.collectionId,
+                                fileName = file.nameWithoutExtension,
+                                sgf = file.readString(),
+                            )
+                        } catch (e: Exception) {
+                            Logger.e(e) { "Cannot read ${file.name}" }
+                            null
+                        }
+                        if (result is THResult.Success) importedCount++ else failedFiles += file.name
                     }
-                    if (result is THResult.Success) importedCount++ else failedFiles += file.name
                 }
 
                 if (importedCount > 0) {
@@ -219,5 +319,6 @@ class CollectionDetailViewModel(
         data object Back : NavEvent
         data class TsumegoEdition(val collectionId: String, val tsumegoId: String?) : NavEvent
         data class Problem(val collectionId: String, val tsumegoId: String) : NavEvent
+        data class Training(val collectionId: String, val mode: TrainingMode) : NavEvent
     }
 }

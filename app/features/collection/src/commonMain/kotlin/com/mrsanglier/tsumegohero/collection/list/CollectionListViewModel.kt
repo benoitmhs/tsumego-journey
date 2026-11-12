@@ -1,5 +1,9 @@
 package com.mrsanglier.tsumegohero.collection.list
 
+import com.mrsanglier.tsumegohero.domain.training.usecase.GenerateCollectionUseCase
+import com.mrsanglier.tsumegohero.game.generation.GenerateCollectionBottomSheet
+import com.mrsanglier.tsumegohero.game.usecase.ObserveRankingStatusUseCase
+import kotlinx.coroutines.flow.first
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
@@ -33,6 +37,9 @@ import com.mrsanglier.tsumegohero.coreui.resources.THPlurals
 import com.mrsanglier.tsumegohero.coreui.resources.THString
 import com.mrsanglier.tsumegohero.domain.collection.usecase.CreateCollectionUseCase
 import com.mrsanglier.tsumegohero.domain.collection.usecase.ObserveCollectionsUseCase
+import com.mrsanglier.tsumegohero.collection.common.StudyModeBadgeState
+import com.mrsanglier.tsumegohero.data.model.game.TrainingMode
+import com.mrsanglier.tsumegohero.domain.training.usecase.ObserveCollectionStudiesUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -49,13 +56,20 @@ class CollectionListViewModel(
     private val deleteCollectionUseCase: DeleteCollectionUseCase,
     private val alertDialogManager: AlertDialogManager,
     private val snackbarManager: SnackbarManager,
+    private val generateCollectionUseCase: GenerateCollectionUseCase,
+    private val observeRankingStatusUseCase: ObserveRankingStatusUseCase,
     observeCollectionsUseCase: ObserveCollectionsUseCase,
+    observeCollectionStudiesUseCase: ObserveCollectionStudiesUseCase,
 ) : ViewModel() {
 
     private val isEditMode = MutableStateFlow(false)
 
     internal val uiState: StateFlow<CollectionListViewModelState> =
-        combine(observeCollectionsUseCase(), isEditMode) { summaries, isEditMode ->
+        combine(
+            observeCollectionsUseCase(),
+            observeCollectionStudiesUseCase(),
+            isEditMode,
+        ) { summaries, studies, isEditMode ->
             CollectionListViewModelState(
                 isEditMode = isEditMode,
                 collections = summaries.map { summary ->
@@ -66,6 +80,12 @@ class CollectionListViewModel(
                             summary.problemCount,
                             summary.problemCount,
                         ),
+                        studyBadge = studies[summary.collection.id]?.let(StudyModeBadgeState::of),
+                        onPlay = studies[summary.collection.id]
+                            ?.takeIf { it.problemCount > 0 }
+                            ?.let { study ->
+                                { navEvent.value = NavEvent.Training(summary.collection.id, study.mode) }
+                            },
                         onClick = {
                             navEvent.value = NavEvent.Collection(summary.collection.id, summary.collection.name)
                         }.takeUnless { isEditMode },
@@ -91,6 +111,26 @@ class CollectionListViewModel(
             onCreate = ::createCollection,
             onDismiss = { _bottomSheet.value = null },
         )
+    }
+
+    /** Generated collections open right away: their problems come from the bundled database. */
+    internal fun openGenerator() {
+        viewModelScope.launch {
+            _bottomSheet.value = GenerateCollectionBottomSheet(
+                rankingRank = observeRankingStatusUseCase().first().rank,
+                fixedMode = null,
+                onGenerate = { name, rank, count, mode ->
+                    _bottomSheet.value = null
+                    viewModelScope.launch {
+                        generateCollectionUseCase(name, rank, count, mode).handleResult(
+                            onSuccess = { collectionId -> navEvent.value = NavEvent.Collection(collectionId, name) },
+                            onError = snackbarManager::showError,
+                        )
+                    }
+                },
+                onDismiss = { _bottomSheet.value = null },
+            )
+        }
     }
 
     /** Long click on a collection */
@@ -198,5 +238,6 @@ class CollectionListViewModel(
 
     internal sealed interface NavEvent {
         data class Collection(val collectionId: String, val collectionName: String) : NavEvent
+        data class Training(val collectionId: String, val mode: TrainingMode) : NavEvent
     }
 }

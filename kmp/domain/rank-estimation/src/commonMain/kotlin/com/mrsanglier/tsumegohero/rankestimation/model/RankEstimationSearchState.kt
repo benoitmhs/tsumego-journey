@@ -20,7 +20,8 @@ data class RankEstimationSearchState(
     val isFinished: Boolean get() = nextRank == null
 
     enum class Tier {
-        Flash, Classical, Difficult;
+        /** Precision problems: the only rank of the level. */
+        Classical;
     }
 
     /**

@@ -14,8 +14,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mrsanglier.tsumegohero.coreui.componants.bottombar.THBottomBar
-import com.mrsanglier.tsumegohero.coreui.componants.modalbottomsheet.Composable
+import com.mrsanglier.tsumegohero.app.coreui.resources.home_dailyObjectives_title
+import com.mrsanglier.tsumegohero.app.coreui.resources.home_statistics_title
+import com.mrsanglier.tsumegohero.coreui.resources.THString
 import com.mrsanglier.tsumegohero.coreui.componants.screen.LocalPiScreenPadding
 import com.mrsanglier.tsumegohero.coreui.componants.screen.THScreen
 import com.mrsanglier.tsumegohero.coreui.componants.text.THText
@@ -27,7 +28,6 @@ import com.mrsanglier.tsumegohero.dashboard.screens.home.composable.DailyObjecti
 import com.mrsanglier.tsumegohero.dashboard.screens.home.composable.DailyStreakCellData
 import com.mrsanglier.tsumegohero.dashboard.screens.home.composable.Header
 import com.mrsanglier.tsumegohero.dashboard.screens.home.composable.HomeBottomBar
-import com.mrsanglier.tsumegohero.dashboard.screens.home.composable.RankProgressBarData
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import org.koin.compose.viewmodel.koinViewModel
@@ -38,20 +38,17 @@ fun HomeRoute(
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val bottomSheet by viewModel.bottomSheet.collectAsStateWithLifecycle()
 
     safeNavigation(viewModel.navEvent, viewModel::consumeNavigation) { event ->
         when (event) {
-            is HomeViewModel.NavEvent.Training -> navScope.navigateToTraining(event.tsumegoId, event.trainingMode)
-            is HomeViewModel.NavEvent.RankEstimation -> navScope.navigateToRankEstimation(event.tsumegoId)
+            is HomeViewModel.NavEvent.Training -> navScope.navigateToTraining(event.trainingMode)
+            HomeViewModel.NavEvent.Ranking -> navScope.navigateToRanking()
         }
     }
 
     HomeScreen(
         uiState = uiState,
     )
-
-    bottomSheet?.Composable()
 }
 
 @Composable
@@ -67,11 +64,13 @@ private fun HomeScreen(
             bottom = LocalPiScreenPadding.current.calculateBottomPadding(),
         ),
         bottomBar = {
-            HomeBottomBar(
-                hazeState = bottomBarHazeState,
-                elevation = bottomBarElevation,
-                primaryButton = uiState.mainAction,
-            )
+            uiState.reviewAction?.let { reviewAction ->
+                HomeBottomBar(
+                    hazeState = bottomBarHazeState,
+                    elevation = bottomBarElevation,
+                    primaryButton = reviewAction,
+                )
+            }
         }
     ) { innerPadding ->
         Column(
@@ -83,9 +82,6 @@ private fun HomeScreen(
         ) {
             // Header
             TopHeader(uiState.dailyStreakData)
-
-            // Rank & progress
-            ProgressSection(uiState.rankProgressBarData)
 
             // Daily objectives
             DailyObjectivesSection(uiState.dailyObjectiveCards)
@@ -120,15 +116,9 @@ private fun TopHeader(dailyStreakData: DailyStreakCellData) {
 }
 
 @Composable
-private fun ColumnScope.ProgressSection(rankProgressBarData: RankProgressBarData) {
-    Header(text = "Progress".toTextSpec()) // TODO: loco
-    rankProgressBarData.Composable(modifier = Modifier.align(Alignment.CenterHorizontally))
-}
-
-@Composable
 private fun ColumnScope.DailyObjectivesSection(dailyObjectiveCards: List<DailyObjectiveCardState>?) {
     dailyObjectiveCards?.let { cards ->
-        Header("Daily objectives".toTextSpec()) // TODO: loco"
+        Header(THString.home_dailyObjectives_title.toTextSpec())
         cards.forEach { card ->
             card.Content(
                 modifier = Modifier
@@ -144,7 +134,7 @@ private fun ColumnScope.DailyObjectivesSection(dailyObjectiveCards: List<DailyOb
 @Composable
 private fun ColumnScope.StatsSection() {
     Header(
-        text = "Statistics".toTextSpec(),
+        text = THString.home_statistics_title.toTextSpec(),
         modifier = Modifier.padding(top = THTheme.spacing.xlarge),
-    ) // TODO: loco
+    )
 }
