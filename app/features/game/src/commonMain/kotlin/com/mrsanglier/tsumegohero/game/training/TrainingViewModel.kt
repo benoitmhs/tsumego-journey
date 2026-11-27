@@ -81,7 +81,8 @@ class TrainingViewModel(
 
     private val args: TrainingDestination = savedStateHandle.toRoute()
     private val mode: TrainingMode = args.trainingMode
-    private val gameOption = GameOption(autoPlay = args.autoPlay, ghost = args.ghost)
+    // Depth mode: the opponent answers automatically so the player only reads their own moves
+    private val gameOption = GameOption(autoPlay = args.autoPlay || mode == TrainingMode.Difficult, ghost = args.ghost)
     private val title = mode.label()
 
     private val currentProblem = MutableStateFlow<NextTrainingProblem.UserProblem?>(null)
