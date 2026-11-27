@@ -9,18 +9,17 @@ import com.mrsanglier.tsumegohero.data.model.game.Rank
 import com.mrsanglier.tsumegohero.data.model.game.RawTsumego
 import com.mrsanglier.tsumegohero.data.model.game.TsumegoRef
 import com.mrsanglier.tsumegohero.data.model.game.TsumegoSource
-import com.mrsanglier.tsumegohero.data.model.objective.DailyObjective
 import com.mrsanglier.tsumegohero.data.model.user.Level
 import com.mrsanglier.tsumegohero.data.model.user.User
 import com.mrsanglier.tsumegohero.domain.common.Config
-import com.mrsanglier.tsumegohero.domain.common.delegate.ObserveDailyObjectiveDelegate
-import com.mrsanglier.tsumegohero.domain.common.delegate.ObserveDailyObjectiveDelegateImpl
 import com.mrsanglier.tsumegohero.game.delegate.UpdateLevelDelegate
 import com.mrsanglier.tsumegohero.game.delegate.UpdateLevelDelegateImpl
+import com.mrsanglier.tsumegohero.game.rule.DailyStreakRule
 import com.mrsanglier.tsumegohero.repository.AttemptRepository
 import com.mrsanglier.tsumegohero.repository.UserRepository
 import kotlinx.coroutines.flow.first
 import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -34,11 +33,9 @@ data class SendGameResultData(
 
 class SendGameResultUseCase(
     updateLevelDelegateImpl: UpdateLevelDelegateImpl,
-    observeDailyObjectiveDelegateImpl: ObserveDailyObjectiveDelegateImpl,
     private val userRepository: UserRepository,
     private val attemptRepository: AttemptRepository,
-) : UpdateLevelDelegate by updateLevelDelegateImpl,
-    ObserveDailyObjectiveDelegate by observeDailyObjectiveDelegateImpl {
+) : UpdateLevelDelegate by updateLevelDelegateImpl {
 
     @OptIn(ExperimentalUuidApi::class)
     /**
@@ -55,6 +52,7 @@ class SendGameResultUseCase(
         val user = userRepository.observeUser().first()
             ?: throw THAppError.Code.ObjectNotFound.toError("User not found")
 
+        val now = Clock.System.now()
         val newAttempt = Attempt(
             id = Uuid.random().toString(),
             userId = user.userId,
@@ -62,13 +60,13 @@ class SendGameResultUseCase(
             // User problems have no rank system
             rank = tsumego.rank.takeIf { source == TsumegoSource.Library },
             result = result,
-            date = Clock.System.now(),
+            date = now,
             resolutionTimeMs = resolutionTimeMs,
             context = gameContext,
         )
+        // Read before saving the attempt: it would be the last success otherwise
+        val lastSuccessDate = attemptRepository.observeLastSucceedAttempt().first()?.date
         attemptRepository.upsert(newAttempt)
-
-        val dailyObjective = observeDailyObjective().first()
 
         val isRankTraining = gameContext == GameContext.Ranking
         val updatedUser = when {
@@ -85,7 +83,7 @@ class SendGameResultUseCase(
             isRankTraining -> user.copy(problemStreak = 0)
             else -> user
         }
-            .withUpdatedDailyStreak(dailyObjective, newAttempt.id)
+            .withUpdatedDailyStreak(result, lastSuccessDate, now)
             .withUpdatedLevel(gameContext)
 
         userRepository.upsert(updatedUser)
@@ -97,30 +95,15 @@ class SendGameResultUseCase(
         )
     }
 
-    private suspend fun User.withUpdatedDailyStreak(
-        dailyObjective: DailyObjective,
-        currentAttemptId: String,
-    ): User {
-        val justCompleted = dailyObjective.isComplete() && dailyObjective.contains(currentAttemptId)
-        if (!justCompleted) return this
-
-        val yesterdayObjective = observeDailyObjective(daysAgo = 1).first()
-        val newDailyStreak = if (yesterdayObjective.isComplete()) dailyStreak + 1 else 1
+    /** The first problem solved of the day grows the streak. */
+    private fun User.withUpdatedDailyStreak(result: Attempt.Result, lastSuccessDate: Instant?, now: Instant): User {
+        if (result != Attempt.Result.Success) return this
+        val newDailyStreak = DailyStreakRule.afterSuccess(dailyStreak, lastSuccessDate, now)
         return copy(
             dailyStreak = newDailyStreak,
             bestDailyStreak = maxOf(newDailyStreak, bestDailyStreak),
         )
     }
-
-    private fun DailyObjective.isComplete(): Boolean =
-        flashProblemResults.none { it == null } &&
-            classicalProblemResults.none { it == null } &&
-            difficultProblemResults.none { it == null } &&
-            rankingProblemResults.none { it == null }
-
-    private fun DailyObjective.contains(attemptId: String): Boolean =
-        (flashProblemResults + classicalProblemResults + difficultProblemResults + rankingProblemResults)
-            .any { it?.id == attemptId }
 
     private suspend fun User.withUpdatedLevel(gameContext: GameContext): User {
         if (gameContext != GameContext.Ranking) return this

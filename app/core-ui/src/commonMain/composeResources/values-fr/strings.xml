@@ -72,7 +72,8 @@
     <string name="training_mode_difficult">Profondeur</string>
     <string name="training_promotion_congrats">Félicitations, tu as atteint un nouveau niveau !</string>
     <string name="topBanner_dailyStreak">Série quotidienne : %1$d</string>
-    <string name="training_screen_title">Problème %1$s</string>
+    <string name="reflex_title_review">Réflexe · Révision</string>
+    <string name="reflex_title_learning">Réflexe · Apprentissage</string>
     <string name="training_objective_title">Objectif Quotidien</string>
     <string name="collection_list_title">Collections</string>
     <string name="collection_list_empty_title">Aucune collection</string>
@@ -158,7 +159,13 @@
         <item quantity="other">Prochaine révision dans %1$d jours.</item>
     </plurals>
     <string name="reflex_end_allLearned">Tous les problèmes de cette collection sont appris.</string>
-    <string name="home_dailyObjectives_title">Objectifs du jour</string>
+    <string name="home_training_title">Entraînement</string>
+    <string name="home_ranking_title">Classement</string>
+    <string name="home_ranking_unranked">À estimer</string>
+    <string name="home_objective_title">Objectif quotidien</string>
+    <string name="home_objective_done">Objectif accompli</string>
+    <string name="home_status_collection">%1$d/%2$d maîtrisés · %3$d en cours</string>
+    <string name="home_status_reflex_due">%1$d révisions dues</string>
     <string name="home_statistics_title">Statistiques</string>
     <string name="home_review_button">Réviser · %1$d</string>
     <string name="home_status_reflex_none">Choisis une collection à apprendre</string>
@@ -169,8 +176,6 @@
     <string name="ranking_rank_message">Estime ton niveau pour commencer le classement sur la base intégrée.</string>
     <string name="ranking_rank_start">Estimer mon niveau</string>
     <string name="ranking_rank_continue">Continuer le test</string>
-    <string name="home_status_ranking">%1$s · %2$d/%3$d réussis</string>
-    <string name="home_status_ranking_unranked">Niveau à estimer</string>
     <string name="home_status_none">Choisis une collection à étudier</string>
     <string name="study_noCollection_title">Aucune collection à étudier</string>
     <string name="study_noCollection_message">Choisis une collection, ou génères-en une depuis la base intégrée, pour étudier en mode %1$s.</string>

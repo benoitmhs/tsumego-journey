@@ -34,7 +34,7 @@ fun ReflexRoute(
 
     safeNavigation(viewModel.navEvent, viewModel::consumeNavigation) { event ->
         when (event) {
-            is ReflexNavEvent.Review -> navScope.navigateToReview(event.tsumegoId)
+            is ReflexNavEvent.Review -> navScope.navigateToReview(event.tsumegoId, event.boardConfig)
             ReflexNavEvent.Back -> navScope.navigateBack()
         }
     }
@@ -88,15 +88,6 @@ private fun ReflexScreen(
         }
 
         Column(modifier = Modifier.padding(innerPadding)) {
-            if (uiState.dailyObjectiveProgress.attempts.isNotEmpty()) {
-                uiState.dailyObjectiveProgress.Content(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = THTheme.spacing.large)
-                        .padding(bottom = THTheme.spacing.xlarge),
-                )
-            }
-
             BoardSection(
                 boardState = uiState.boardState,
                 modifier = Modifier.weight(1f),

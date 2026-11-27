@@ -9,5 +9,4 @@ data class DailyObjective(
     val flashProblemResults: List<Attempt?>,
     val classicalProblemResults: List<Attempt?>,
     val difficultProblemResults: List<Attempt?>,
-    val rankingProblemResults: List<Attempt?>,
 )

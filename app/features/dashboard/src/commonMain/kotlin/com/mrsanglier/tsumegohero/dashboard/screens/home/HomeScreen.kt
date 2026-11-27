@@ -14,7 +14,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mrsanglier.tsumegohero.app.coreui.resources.home_dailyObjectives_title
+import com.mrsanglier.tsumegohero.app.coreui.resources.home_ranking_title
+import com.mrsanglier.tsumegohero.app.coreui.resources.home_training_title
 import com.mrsanglier.tsumegohero.app.coreui.resources.home_statistics_title
 import com.mrsanglier.tsumegohero.coreui.resources.THString
 import com.mrsanglier.tsumegohero.coreui.componants.screen.LocalPiScreenPadding
@@ -24,7 +25,8 @@ import com.mrsanglier.tsumegohero.coreui.extension.rememberBottomBarElevation
 import com.mrsanglier.tsumegohero.coreui.extension.toTextSpec
 import com.mrsanglier.tsumegohero.coreui.navigation.safeNavigation
 import com.mrsanglier.tsumegohero.coreui.theme.THTheme
-import com.mrsanglier.tsumegohero.dashboard.screens.home.composable.DailyObjectiveCardState
+import com.mrsanglier.tsumegohero.dashboard.screens.home.composable.RankingCardState
+import com.mrsanglier.tsumegohero.dashboard.screens.home.composable.TrainingCardState
 import com.mrsanglier.tsumegohero.dashboard.screens.home.composable.DailyStreakCellData
 import com.mrsanglier.tsumegohero.dashboard.screens.home.composable.Header
 import com.mrsanglier.tsumegohero.dashboard.screens.home.composable.HomeBottomBar
@@ -83,8 +85,8 @@ private fun HomeScreen(
             // Header
             TopHeader(uiState.dailyStreakData)
 
-            // Daily objectives
-            DailyObjectivesSection(uiState.dailyObjectiveCards)
+            TrainingSection(uiState.trainingCards)
+            RankingSection(uiState.rankingCard)
 
             // Statistics
             StatsSection()
@@ -116,19 +118,19 @@ private fun TopHeader(dailyStreakData: DailyStreakCellData) {
 }
 
 @Composable
-private fun ColumnScope.DailyObjectivesSection(dailyObjectiveCards: List<DailyObjectiveCardState>?) {
-    dailyObjectiveCards?.let { cards ->
-        Header(THString.home_dailyObjectives_title.toTextSpec())
-        cards.forEach { card ->
-            card.Content(
-                modifier = Modifier
-                    .padding(
-                        horizontal = THTheme.spacing.large,
-                        vertical = THTheme.spacing.small,
-                    )
-            )
-        }
+private fun ColumnScope.TrainingSection(cards: List<TrainingCardState>?) {
+    cards ?: return
+    Header(THString.home_training_title.toTextSpec())
+    cards.forEach { card ->
+        card.Content(modifier = Modifier.padding(horizontal = THTheme.spacing.large, vertical = THTheme.spacing.small))
     }
+}
+
+@Composable
+private fun ColumnScope.RankingSection(card: RankingCardState?) {
+    card ?: return
+    Header(THString.home_ranking_title.toTextSpec())
+    card.Content(modifier = Modifier.padding(horizontal = THTheme.spacing.large, vertical = THTheme.spacing.small))
 }
 
 @Composable

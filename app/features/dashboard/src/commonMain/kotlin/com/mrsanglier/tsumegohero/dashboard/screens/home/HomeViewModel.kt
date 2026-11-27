@@ -3,19 +3,12 @@ package com.mrsanglier.tsumegohero.dashboard.screens.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mrsanglier.tsumegohero.app.coreui.resources.home_review_button
-import com.mrsanglier.tsumegohero.app.coreui.resources.ic_trophy
-import com.mrsanglier.tsumegohero.app.coreui.resources.ranking_title
-import com.mrsanglier.tsumegohero.coreui.extension.model.icon
-import com.mrsanglier.tsumegohero.coreui.extension.model.label
-import com.mrsanglier.tsumegohero.coreui.extension.toIconSpec
-import com.mrsanglier.tsumegohero.coreui.resources.THDrawable
-import com.mrsanglier.tsumegohero.coreui.theme.THTheme
 import com.mrsanglier.tsumegohero.game.usecase.ObserveRankingStatusUseCase
 import com.mrsanglier.tsumegohero.coreui.componants.button.ButtonStyle
 import com.mrsanglier.tsumegohero.coreui.componants.button.THButtonState
 import com.mrsanglier.tsumegohero.coreui.extension.toTextSpec
 import com.mrsanglier.tsumegohero.coreui.resources.THString
-import com.mrsanglier.tsumegohero.dashboard.screens.home.composable.DailyObjectiveCardState
+import com.mrsanglier.tsumegohero.dashboard.screens.home.composable.RankingCardState
 import com.mrsanglier.tsumegohero.dashboardgame.usecase.ObserveDailyObjectiveUseCase
 import com.mrsanglier.tsumegohero.dashboardgame.usecase.ObserveDailyStreakUseCase
 import com.mrsanglier.tsumegohero.data.model.game.TrainingMode
@@ -41,23 +34,19 @@ class HomeViewModel(
     ) { dailyStreak, dailyObjectives, overview, ranking ->
         HomeViewModelState(
             dailyStreakData = dailyStreak.data?.toCellData() ?: PlaceHolder.DailyStreak,
-            dailyObjectiveCards = listOf(
+            trainingCards = listOf(
                 TrainingMode.Flash to dailyObjectives.flashProblemResults,
                 TrainingMode.Classical to dailyObjectives.classicalProblemResults,
                 TrainingMode.Difficult to dailyObjectives.difficultProblemResults,
             ).map { (mode, results) ->
-                DailyObjectiveCardState(
-                    attempts = results.map { it?.result },
-                    title = mode.label(),
-                    icon = mode.icon(),
-                    status = overview.status(mode),
+                overview.toCardState(
+                    mode = mode,
+                    objectiveAttempts = results.map { it?.result },
                     onClick = { startTraining(mode) },
                 )
-            } + DailyObjectiveCardState(
-                attempts = dailyObjectives.rankingProblemResults.map { it?.result },
-                title = THString.ranking_title.toTextSpec(),
-                icon = THDrawable.ic_trophy.toIconSpec { THTheme.colors.content },
-                status = ranking.status(),
+            },
+            rankingCard = RankingCardState(
+                rank = ranking.rank?.rawValue?.lowercase(),
                 onClick = { navEvent.value = NavEvent.Ranking },
             ),
             reviewAction = overview.dueReviewCount.takeIf { it > 0 }?.let { count ->

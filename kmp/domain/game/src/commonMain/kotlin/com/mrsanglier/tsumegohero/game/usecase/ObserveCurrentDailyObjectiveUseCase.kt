@@ -16,9 +16,6 @@ class ObserveCurrentDailyObjectiveUseCase(
     operator fun invoke(trainingMode: TrainingMode): Flow<List<Attempt.Result?>> =
         observe { it.attemptsFor(trainingMode) }
 
-    fun ranking(): Flow<List<Attempt.Result?>> =
-        observe { it.rankingProblemResults }
-
     private fun observe(attempts: (DailyObjective) -> List<Attempt?>): Flow<List<Attempt.Result?>> =
         observeDailyObjective()
             .map { objective ->

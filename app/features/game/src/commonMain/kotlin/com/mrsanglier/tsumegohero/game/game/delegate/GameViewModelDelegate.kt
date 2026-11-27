@@ -9,6 +9,7 @@ import com.mrsanglier.tsumegohero.data.model.game.RawTsumego
 import com.mrsanglier.tsumegohero.data.model.game.TsumegoSource
 import com.mrsanglier.tsumegohero.game.game.section.GameActionState
 import com.mrsanglier.tsumegohero.game.model.Cell
+import com.mrsanglier.tsumegohero.game.model.BoardConfig
 import com.mrsanglier.tsumegohero.game.model.Game
 import com.mrsanglier.tsumegohero.game.model.GameOption
 import com.mrsanglier.tsumegohero.game.model.SgfNodeOutcome
@@ -42,6 +43,7 @@ interface GameViewModelDelegate {
         tsumegoId: String,
         gameOption: GameOption,
         source: TsumegoSource = TsumegoSource.Library,
+        boardConfig: BoardConfig? = null,
     )
     fun getElapsedTime(): Long
     suspend fun initObserveGame(submitResult: suspend (RawTsumego, Attempt.Result) -> Unit)
@@ -155,9 +157,10 @@ class GameViewModelDelegateImpl(
         tsumegoId: String,
         gameOption: GameOption,
         source: TsumegoSource,
+        boardConfig: BoardConfig?,
     ) {
         isResultSubmitted = false
-        loadTsumego(tsumegoId = tsumegoId, option = gameOption, source = source).handleResult(
+        loadTsumego(tsumegoId = tsumegoId, option = gameOption, boardConfig = boardConfig, source = source).handleResult(
             onSuccess = { problemStartedAt = Clock.System.now() },
             onError = snackbarManager::showError,
         )

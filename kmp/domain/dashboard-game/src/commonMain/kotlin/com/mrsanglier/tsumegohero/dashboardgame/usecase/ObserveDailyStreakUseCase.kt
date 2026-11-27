@@ -1,6 +1,6 @@
 package com.mrsanglier.tsumegohero.dashboardgame.usecase
 
-import com.mrsanglier.tsumegohero.core.extension.daysUntil
+import com.mrsanglier.tsumegohero.core.extension.calendarDaysUntil
 import com.mrsanglier.tsumegohero.core.extension.handleTHError
 import com.mrsanglier.tsumegohero.core.result.THResult
 import com.mrsanglier.tsumegohero.data.model.user.DailyStreak
@@ -43,7 +43,7 @@ class ObserveDailyStreakUseCase(
             )
         }
 
-        val dayUntilLastAttempt = lastAttemptDate.daysUntil(Clock.System.now())
+        val dayUntilLastAttempt = lastAttemptDate.calendarDaysUntil(Clock.System.now())
 
         val status = when (dayUntilLastAttempt) {
             0 -> DailyStreak.Status.Today

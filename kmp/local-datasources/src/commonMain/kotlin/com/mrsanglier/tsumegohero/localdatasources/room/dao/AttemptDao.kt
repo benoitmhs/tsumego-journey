@@ -52,7 +52,7 @@ interface AttemptDao {
     @Query(
         """
         SELECT * FROM attempt
-        WHERE (context LIKE 'TRAINING:%' OR context = 'RANKING')
+        WHERE context LIKE 'TRAINING:%'
         AND date >= :startOfDay
         AND date < :endOfDay
         ORDER BY date ASC

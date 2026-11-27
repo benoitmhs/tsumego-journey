@@ -28,7 +28,8 @@ import com.mrsanglier.tsumegohero.app.coreui.resources.training_end_back
 import com.mrsanglier.tsumegohero.app.coreui.resources.training_end_congrats_message
 import com.mrsanglier.tsumegohero.app.coreui.resources.training_end_congrats_title
 import com.mrsanglier.tsumegohero.app.coreui.resources.training_end_continue
-import com.mrsanglier.tsumegohero.app.coreui.resources.training_screen_title
+import com.mrsanglier.tsumegohero.app.coreui.resources.reflex_title_learning
+import com.mrsanglier.tsumegohero.app.coreui.resources.reflex_title_review
 import com.mrsanglier.tsumegohero.core.extension.handleResult
 import com.mrsanglier.tsumegohero.core.result.THResult
 import com.mrsanglier.tsumegohero.coreui.componants.button.ButtonStyle
@@ -68,10 +69,11 @@ import com.mrsanglier.tsumegohero.game.game.delegate.defaultRestartButton
 import com.mrsanglier.tsumegohero.game.game.delegate.defaultReviewButton
 import com.mrsanglier.tsumegohero.game.game.delegate.defaultSubmitButton
 import com.mrsanglier.tsumegohero.game.game.section.GameActionState
+import com.mrsanglier.tsumegohero.game.model.BoardConfig
 import com.mrsanglier.tsumegohero.game.model.Game
 import com.mrsanglier.tsumegohero.game.model.GameOption
 import com.mrsanglier.tsumegohero.game.model.SgfNodeOutcome
-import com.mrsanglier.tsumegohero.game.training.composable.CurrentDailyObjectiveProgressState
+import com.mrsanglier.tsumegohero.game.training.composable.showObjectiveProgress
 import com.mrsanglier.tsumegohero.game.training.composable.DailyStreakTopBannerState
 import com.mrsanglier.tsumegohero.game.usecase.ObserveCurrentDailyObjectiveUseCase
 import com.mrsanglier.tsumegohero.game.usecase.SendGameResultUseCase
@@ -99,7 +101,7 @@ import kotlinx.coroutines.launch
 @Suppress("TooManyFunctions", "LargeClass")
 class ReflexViewModel(
     private val gameDelegate: GameViewModelDelegateImpl,
-    observeCurrentDailyObjectiveUseCase: ObserveCurrentDailyObjectiveUseCase,
+    private val observeCurrentDailyObjectiveUseCase: ObserveCurrentDailyObjectiveUseCase,
     private val getDueReviewsUseCase: GetDueReviewsUseCase,
     private val reviewSrsCardUseCase: ReviewSrsCardUseCase,
     private val isReviewPileLowUseCase: IsReviewPileLowUseCase,
@@ -119,7 +121,6 @@ class ReflexViewModel(
     ViewModel() {
 
     private val args: ReflexDestination = savedStateHandle.toRoute()
-    private val title = THString.training_screen_title.toTextSpec(TrainingMode.Flash.label())
 
     private val session = MutableStateFlow(Session())
 
@@ -136,13 +137,11 @@ class ReflexViewModel(
 
     internal val uiState: StateFlow<ReflexViewModelState> = combine(
         gameFlow,
-        observeCurrentDailyObjectiveUseCase(TrainingMode.Flash),
         session,
-    ) { game, objectiveAttempts, session ->
+    ) { game, session ->
         ReflexViewModelState(
-            title = title,
+            title = session.title(),
             subtitle = (session.review?.collectionName ?: session.problem?.collectionName)?.toTextSpec(),
-            dailyObjectiveProgress = CurrentDailyObjectiveProgressState(objectiveAttempts),
             boardState = game?.mapBoardUiState() ?: initialBoardUiState(),
             gameActionState = when {
                 game == null -> initialGameActionState()
@@ -161,9 +160,8 @@ class ReflexViewModel(
         viewModelScope,
         SharingStarted.WhileSubscribed(5000),
         ReflexViewModelState(
-            title = title,
+            title = TrainingMode.Flash.label(),
             subtitle = null,
-            dailyObjectiveProgress = CurrentDailyObjectiveProgressState(emptyList()),
             boardState = initialBoardUiState(),
             gameActionState = initialGameActionState(),
         ),
@@ -206,7 +204,13 @@ class ReflexViewModel(
     private suspend fun playNextReview() {
         val review = reviewQueue.removeFirstOrNull() ?: return endReviews()
         session.value = Session(review = review)
-        startTsumego(tsumegoId = review.userTsumegoId, gameOption = ReviewOption, source = TsumegoSource.UserCollection)
+        startTsumego(
+            tsumegoId = review.userTsumegoId,
+            gameOption = ReviewOption,
+            source = TsumegoSource.UserCollection,
+            // Reviews vary orientation and colors so the shape is recognized, not the picture. Learning keeps it as entered.
+            boardConfig = BoardConfig.random(),
+        )
     }
 
     private fun nextReview() {
@@ -400,6 +404,7 @@ class ReflexViewModel(
         resolutionTimeMs: Long,
         phase: TrainingPhase,
     ) {
+        val objectiveBefore = observeCurrentDailyObjectiveUseCase(TrainingMode.Flash).first()
         sendGameResultUseCase(
             result = result,
             tsumego = rawTsumego,
@@ -408,6 +413,11 @@ class ReflexViewModel(
             source = TsumegoSource.UserCollection,
         ).handleResult(
             onSuccess = { data ->
+                topBannerManager.showObjectiveProgress(
+                    trainingMode = TrainingMode.Flash,
+                    before = objectiveBefore,
+                    after = observeCurrentDailyObjectiveUseCase(TrainingMode.Flash).first(),
+                )
                 data.dailyStreakNotif?.let { topBannerManager.show(DailyStreakTopBannerState(it)) }
             },
             onError = snackbarManager::showError,
@@ -419,7 +429,7 @@ class ReflexViewModel(
 
     private fun openReview() {
         val tsumegoId = session.value.let { it.review?.userTsumegoId ?: it.problem?.tsumegoId } ?: return
-        _navEvent.value = ReflexNavEvent.Review(tsumegoId)
+        _navEvent.value = ReflexNavEvent.Review(tsumegoId, gameFlow.value?.boardConfig ?: BoardConfig.None)
     }
 
     private fun back() {
@@ -501,6 +511,13 @@ class ReflexViewModel(
         val end: ReflexEnd? = null,
     )
 
+    /** Reflex, with the phase being played: review or learning. */
+    private fun Session.title(): TextSpec = when {
+        review != null -> THString.reflex_title_review.toTextSpec()
+        problem != null -> THString.reflex_title_learning.toTextSpec()
+        else -> TrainingMode.Flash.label()
+    }
+
     private sealed interface ReflexEnd {
         /** @property studyFirst the review pile is low: learning new problems is put forward */
         data class ReviewsDone(val reviewedCount: Int, val canStudy: Boolean, val studyFirst: Boolean) : ReflexEnd
@@ -518,6 +535,6 @@ class ReflexViewModel(
 }
 
 internal sealed interface ReflexNavEvent {
-    data class Review(val tsumegoId: String) : ReflexNavEvent
+    data class Review(val tsumegoId: String, val boardConfig: BoardConfig) : ReflexNavEvent
     data object Back : ReflexNavEvent
 }

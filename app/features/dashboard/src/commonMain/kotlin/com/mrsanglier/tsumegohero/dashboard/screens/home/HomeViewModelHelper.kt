@@ -3,21 +3,23 @@ package com.mrsanglier.tsumegohero.dashboard.screens.home
 import com.mrsanglier.tsumegohero.app.coreui.resources.fire_blue
 import com.mrsanglier.tsumegohero.app.coreui.resources.fire_grey
 import com.mrsanglier.tsumegohero.app.coreui.resources.fire_orange
+import com.mrsanglier.tsumegohero.app.coreui.resources.home_status_collection
 import com.mrsanglier.tsumegohero.app.coreui.resources.home_status_none
-import com.mrsanglier.tsumegohero.app.coreui.resources.home_status_ranking
-import com.mrsanglier.tsumegohero.app.coreui.resources.home_status_ranking_unranked
+import com.mrsanglier.tsumegohero.app.coreui.resources.home_status_reflex_due
 import com.mrsanglier.tsumegohero.app.coreui.resources.home_status_reflex_learning
 import com.mrsanglier.tsumegohero.app.coreui.resources.home_status_reflex_none
-import com.mrsanglier.tsumegohero.coreui.componants.text.TextSpec
+import com.mrsanglier.tsumegohero.coreui.extension.model.icon
+import com.mrsanglier.tsumegohero.coreui.extension.model.label
 import com.mrsanglier.tsumegohero.coreui.extension.toTextSpec
 import com.mrsanglier.tsumegohero.coreui.resources.THDrawable
 import com.mrsanglier.tsumegohero.coreui.resources.THString
 import com.mrsanglier.tsumegohero.dashboard.screens.home.composable.DailyStreakCellData
+import com.mrsanglier.tsumegohero.dashboard.screens.home.composable.TrainingCardState
+import com.mrsanglier.tsumegohero.data.model.game.Attempt
 import com.mrsanglier.tsumegohero.data.model.game.TrainingMode
 import com.mrsanglier.tsumegohero.data.model.user.DailyStreak
 import com.mrsanglier.tsumegohero.domain.training.model.StudiedCollection
 import com.mrsanglier.tsumegohero.domain.training.model.TrainingOverview
-import com.mrsanglier.tsumegohero.game.model.RankingStatus
 import kotlin.math.roundToInt
 
 internal fun DailyStreak.toCellData(): DailyStreakCellData {
@@ -39,21 +41,33 @@ internal fun DailyStreak.toCellData(): DailyStreakCellData {
     )
 }
 
-/** Where the study mode stands: its current collection, if any. */
-internal fun TrainingOverview.status(mode: TrainingMode): TextSpec {
+/** Card of a study mode: its current collection and the daily objective. */
+internal fun TrainingOverview.toCardState(
+    mode: TrainingMode,
+    objectiveAttempts: List<Attempt.Result?>,
+    onClick: () -> Unit,
+): TrainingCardState {
     val collection = currentCollections[mode]
-    return when {
-        collection == null && mode == TrainingMode.Flash -> THString.home_status_reflex_none.toTextSpec()
-        collection == null -> THString.home_status_none.toTextSpec()
-        mode == TrainingMode.Flash -> THString.home_status_reflex_learning.toTextSpec(collection.label())
-        else -> collection.label().toTextSpec()
-    }
+    val isReflex = mode == TrainingMode.Flash
+    return TrainingCardState(
+        title = mode.label(),
+        icon = mode.icon(),
+        collection = when {
+            collection == null && isReflex -> THString.home_status_reflex_none.toTextSpec()
+            collection == null -> THString.home_status_none.toTextSpec()
+            isReflex -> THString.home_status_reflex_learning.toTextSpec(collection.label())
+            else -> collection.label().toTextSpec()
+        },
+        details = collection?.study?.let {
+            THString.home_status_collection.toTextSpec(it.masteredCount, it.problemCount, it.inProgressCount)
+        },
+        dueReviews = dueReviewCount.takeIf { isReflex && it > 0 }?.let {
+            THString.home_status_reflex_due.toTextSpec(it)
+        },
+        objectiveAttempts = objectiveAttempts,
+        onClick = onClick,
+    )
 }
-
-/** Rank and progress toward the next promotion. */
-internal fun RankingStatus.status(): TextSpec =
-    rank?.let { THString.home_status_ranking.toTextSpec(it.rawValue.lowercase(), successCount, windowSize) }
-        ?: THString.home_status_ranking_unranked.toTextSpec()
 
 private fun StudiedCollection.label(): String = "$name · ${(study.progress * 100).roundToInt()} %"
 

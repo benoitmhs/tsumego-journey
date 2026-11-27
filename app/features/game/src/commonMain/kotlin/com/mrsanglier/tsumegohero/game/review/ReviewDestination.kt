@@ -13,6 +13,7 @@ data class ReviewDestination(
     val tsumegoId: String,
     val rotation: Rotation?,
     val changeColor: Boolean?,
+    val transpose: Boolean = false,
     val source: TsumegoSource = TsumegoSource.Library,
 ) : THDestination {
 

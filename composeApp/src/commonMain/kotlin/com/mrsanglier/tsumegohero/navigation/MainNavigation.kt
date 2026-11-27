@@ -117,12 +117,13 @@ fun MainNavigation(
             navGraphBuilder = this,
             navScope = ReflexNavScope(
                 navigateBack = navController::popBackStack,
-                navigateToReview = { tsumegoId ->
+                navigateToReview = { tsumegoId, boardConfig ->
                     navController.navigate(
                         ReviewDestination(
                             tsumegoId = tsumegoId,
-                            rotation = null,
-                            changeColor = null,
+                            rotation = boardConfig.rotation,
+                            changeColor = boardConfig.changeColor,
+                            transpose = boardConfig.transpose,
                             source = TsumegoSource.UserCollection,
                         )
                     )
@@ -140,6 +141,7 @@ fun MainNavigation(
                             tsumegoId = tsumegoId,
                             rotation = boardConfig.rotation,
                             changeColor = boardConfig.changeColor,
+                            transpose = boardConfig.transpose,
                             source = source,
                         )
                     )
@@ -157,6 +159,7 @@ fun MainNavigation(
                             tsumegoId = tsumegoId,
                             rotation = boardConfig.rotation,
                             changeColor = boardConfig.changeColor,
+                            transpose = boardConfig.transpose,
                         )
                     )
                 },
@@ -188,6 +191,7 @@ fun MainNavigation(
                             tsumegoId = tsumegoId,
                             rotation = boardConfig.rotation,
                             changeColor = boardConfig.changeColor,
+                            transpose = boardConfig.transpose,
                         )
                     )
                 },

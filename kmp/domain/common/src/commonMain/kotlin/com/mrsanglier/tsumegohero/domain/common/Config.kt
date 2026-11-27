@@ -15,7 +15,6 @@ object Config {
         const val FLASH_TOTAL_OBJECTIVE: Int = 20
         const val CLASSICAL_TOTAL_OBJECTIVE: Int = 5
         const val DIFFICULT_TOTAL_OBJECTIVE: Int = 2
-        const val RANKING_TOTAL_OBJECTIVE: Int = 5
     }
 
     /** Spaced repetition of reflex problems (SM-2 adapted to 5 grades). */

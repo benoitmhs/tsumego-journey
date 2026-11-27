@@ -37,7 +37,7 @@ class ReviewViewModel(
     init {
         viewModelScope.launch {
             val boardConfig = if (args.changeColor != null && args.rotation != null) {
-                BoardConfig(args.rotation, args.changeColor)
+                BoardConfig(args.rotation, args.changeColor, args.transpose)
             } else null
 
 

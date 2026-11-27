@@ -35,10 +35,8 @@ import com.mrsanglier.tsumegohero.game.model.GameOption
 import com.mrsanglier.tsumegohero.game.model.NextRankingProblem
 import com.mrsanglier.tsumegohero.game.rankestimation.composable.DeclareRankBottomSheet
 import com.mrsanglier.tsumegohero.game.training.TrainingViewModelState
-import com.mrsanglier.tsumegohero.game.training.composable.CurrentDailyObjectiveProgressState
 import com.mrsanglier.tsumegohero.game.training.composable.DailyStreakTopBannerState
 import com.mrsanglier.tsumegohero.game.usecase.GetNextRankingProblemUseCase
-import com.mrsanglier.tsumegohero.game.usecase.ObserveCurrentDailyObjectiveUseCase
 import com.mrsanglier.tsumegohero.game.usecase.SendGameResultUseCase
 import com.mrsanglier.tsumegohero.rankestimation.usecase.GetNextRankEstimationTsumegoUseCase
 import com.mrsanglier.tsumegohero.rankestimation.usecase.ObserveRankEstimationInProgressUseCase
@@ -54,7 +52,6 @@ import kotlinx.coroutines.launch
 /** Ranking on the bundled database at the user rank: the only flow that moves the level. */
 class RankingViewModel(
     gameViewModelDelegateImpl: GameViewModelDelegateImpl,
-    observeCurrentDailyObjectiveUseCase: ObserveCurrentDailyObjectiveUseCase,
     private val snackbarManager: SnackbarManager,
     private val sendGameResultUseCase: SendGameResultUseCase,
     private val getNextRankingProblemUseCase: GetNextRankingProblemUseCase,
@@ -74,10 +71,9 @@ class RankingViewModel(
 
     internal val uiState: StateFlow<TrainingViewModelState> = combine(
         gameFlow,
-        observeCurrentDailyObjectiveUseCase.ranking(),
         currentRank,
         rankRequired,
-    ) { game, objectiveAttempts, rank, rankRequired ->
+    ) { game, rank, rankRequired ->
         TrainingViewModelState(
             title = title,
             subtitle = rank?.let { THString.ranking_subtitle.toTextSpec(it.rawValue.lowercase()) },
@@ -87,7 +83,6 @@ class RankingViewModel(
                 onClickNext = ::next,
                 onSkipClick = ::skip,
             ) ?: initialGameActionState(),
-            currentDailyObectiveProgress = CurrentDailyObjectiveProgressState(objectiveAttempts),
             end = rankRequired?.let(::rankRequiredState),
         )
     }
@@ -118,7 +113,6 @@ class RankingViewModel(
         subtitle = null,
         gameActionState = initialGameActionState(),
         boardState = initialBoardUiState(),
-        currentDailyObectiveProgress = CurrentDailyObjectiveProgressState(emptyList()),
     )
 
     private suspend fun submitResult(rawTsumego: RawTsumego, result: Attempt.Result) {

@@ -49,19 +49,15 @@ class ObserveDailyObjectiveDelegateImpl(
                 .take(Config.DailyObjective.CLASSICAL_TOTAL_OBJECTIVE)
             val difficults = attempts.filterByTrainingMode(TrainingMode.Difficult)
                 .take(Config.DailyObjective.DIFFICULT_TOTAL_OBJECTIVE)
-            val rankings = attempts.filter { it.context == GameContext.Ranking }
-                .take(Config.DailyObjective.RANKING_TOTAL_OBJECTIVE)
 
             val remainingFlash = flashObjective - flashs.count()
             val remainingClassical = Config.DailyObjective.CLASSICAL_TOTAL_OBJECTIVE - classicals.count()
             val remainingDifficult = Config.DailyObjective.DIFFICULT_TOTAL_OBJECTIVE - difficults.count()
-            val remainingRanking = Config.DailyObjective.RANKING_TOTAL_OBJECTIVE - rankings.count()
 
             DailyObjective(
                 flashProblemResults = flashs + List(remainingFlash) { null },
                 classicalProblemResults = classicals + List(remainingClassical) { null },
                 difficultProblemResults = difficults + List(remainingDifficult) { null },
-                rankingProblemResults = rankings + List(remainingRanking) { null },
             )
         }
             .distinctUntilChanged { old, new ->
@@ -69,8 +65,7 @@ class ObserveDailyObjectiveDelegateImpl(
                 old.flashProblemResults.size == new.flashProblemResults.size &&
                     old.flashProblemResults.filterNotNull().count() == new.flashProblemResults.filterNotNull().count() &&
                     old.classicalProblemResults.filterNotNull().count() == new.classicalProblemResults.filterNotNull().count() &&
-                    old.difficultProblemResults.filterNotNull().count() == new.difficultProblemResults.filterNotNull().count() &&
-                    old.rankingProblemResults.filterNotNull().count() == new.rankingProblemResults.filterNotNull().count()
+                    old.difficultProblemResults.filterNotNull().count() == new.difficultProblemResults.filterNotNull().count()
             }
 
     private fun List<Attempt>.filterByTrainingMode(trainingMode: TrainingMode): List<Attempt> =

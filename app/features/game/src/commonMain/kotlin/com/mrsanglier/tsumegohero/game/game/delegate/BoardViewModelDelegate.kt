@@ -52,10 +52,10 @@ class BoardViewModelDelegateImpl(
         boardConfig: BoardConfig?,
         source: TsumegoSource,
     ): THResult<Game> {
-        // User problems are always shown as entered: the board config does not apply to them
+        // Without a config, library problems get a random one while user problems are shown as entered
         val result = when (source) {
             TsumegoSource.Library -> startGameUseCase(tsumegoId, option, boardConfig)
-            TsumegoSource.UserCollection -> startUserTsumegoGameUseCase(tsumegoId, option)
+            TsumegoSource.UserCollection -> startUserTsumegoGameUseCase(tsumegoId, option, boardConfig ?: BoardConfig.None)
         }
         if (result is THResult.Success) {
             updateGame(result.successData)

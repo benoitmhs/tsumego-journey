@@ -20,7 +20,6 @@ import com.mrsanglier.tsumegohero.coreui.extension.rememberTopBarElevation
 import com.mrsanglier.tsumegohero.coreui.navigation.safeNavigation
 import com.mrsanglier.tsumegohero.coreui.theme.THTheme
 import com.mrsanglier.tsumegohero.game.game.section.BoardSection
-import com.mrsanglier.tsumegohero.game.training.composable.CurrentDailyObectiveProgress
 import com.mrsanglier.tsumegohero.game.game.section.GameActionsSection
 import com.mrsanglier.tsumegohero.game.model.Cell
 import dev.chrisbanes.haze.HazeState
@@ -96,15 +95,6 @@ internal fun TrainingScreen(
         Column(
             modifier = Modifier.padding(innerPadding),
         ) {
-            if (uiState.currentDailyObectiveProgress.attempts.isNotEmpty()) {
-                uiState.currentDailyObectiveProgress.Content(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = THTheme.spacing.large)
-                        .padding(bottom = THTheme.spacing.xlarge),
-                )
-            }
-
             BoardSection(
                 boardState = uiState.boardState,
                 modifier = Modifier.weight(1f),

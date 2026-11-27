@@ -9,6 +9,7 @@ import com.mrsanglier.tsumegohero.coreui.componants.cellobjective.CellObjective
 import com.mrsanglier.tsumegohero.coreui.componants.icon.IconSpec
 import com.mrsanglier.tsumegohero.coreui.componants.text.TextSpec
 import com.mrsanglier.tsumegohero.coreui.componants.topbanner.THTopBannerState
+import com.mrsanglier.tsumegohero.coreui.componants.topbanner.TopBannerManager
 import com.mrsanglier.tsumegohero.coreui.extension.model.icon
 import com.mrsanglier.tsumegohero.coreui.extension.model.label
 import com.mrsanglier.tsumegohero.coreui.extension.model.mapToColor
@@ -57,4 +58,14 @@ data class ObjectiveProgressTopBannerState(
             currentAttemptIndex = attempts.indexOfLast { it != null },
         )
     }
+}
+
+/** Shows the daily objective after a result that moved it forward, the one completing it included. */
+internal fun TopBannerManager.showObjectiveProgress(
+    trainingMode: TrainingMode,
+    before: List<Attempt.Result?>,
+    after: List<Attempt.Result?>,
+) {
+    val progressed = before.any { it == null } && after.count { it != null } > before.count { it != null }
+    if (progressed) show(ObjectiveProgressTopBannerState(attempts = after, trainingMode = trainingMode))
 }

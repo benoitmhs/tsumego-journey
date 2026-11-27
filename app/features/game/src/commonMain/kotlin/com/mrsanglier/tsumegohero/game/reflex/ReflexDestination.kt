@@ -1,5 +1,6 @@
 package com.mrsanglier.tsumegohero.game.reflex
 
+import com.mrsanglier.tsumegohero.game.model.BoardConfig
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.mrsanglier.tsumegohero.coreui.navigation.THDestination
@@ -25,5 +26,5 @@ data class ReflexDestination(
 
 data class ReflexNavScope(
     val navigateBack: () -> Unit,
-    val navigateToReview: (tsumegoId: String) -> Unit,
+    val navigateToReview: (tsumegoId: String, boardConfig: BoardConfig) -> Unit,
 )
