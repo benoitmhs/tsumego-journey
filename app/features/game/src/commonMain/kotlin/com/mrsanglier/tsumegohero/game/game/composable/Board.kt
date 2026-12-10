@@ -25,7 +25,6 @@ import com.mrsanglier.tsumegohero.coreui.theme.THTheme
 import com.mrsanglier.tsumegohero.game.game.delegate.GHOST_STONE_FADE_DURATION
 import com.mrsanglier.tsumegohero.game.game.section.BoardUiState
 import com.mrsanglier.tsumegohero.game.game.uimodel.BoardStyle
-import com.mrsanglier.tsumegohero.game.model.BoardSize
 import com.mrsanglier.tsumegohero.game.model.Cell
 import com.mrsanglier.tsumegohero.game.model.CropBoard
 import com.mrsanglier.tsumegohero.game.model.Move
@@ -44,7 +43,6 @@ fun Board(
     boardUiState: BoardUiState,
     onClickCell: ((Cell) -> Unit)?,
     modifier: Modifier = Modifier,
-    boardSize: BoardSize = BoardSize.X19,
     style: BoardStyle = BoardStyle.Default,
     isReview: Boolean = false,
     goodMoves: Set<Cell>? = null,
@@ -52,7 +50,7 @@ fun Board(
     moveNumbers: Map<Cell, Int>? = null,
 ) {
     Board(
-        boardSize = boardSize,
+        boardSize = boardUiState.boardSize,
         moveNumbers = moveNumbers,
         modifier = modifier,
         style = style,
@@ -71,7 +69,7 @@ fun Board(
 
 @Composable
 private fun Board(
-    boardSize: BoardSize = BoardSize.X19,
+    boardSize: Int,
     modifier: Modifier = Modifier,
     style: BoardStyle = BoardStyle.Default,
     cropBoard: CropBoard? = null,

@@ -13,13 +13,12 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.round
 import com.mrsanglier.tsumegohero.coreui.theme.color.DarkGreen
 import com.mrsanglier.tsumegohero.game.game.uimodel.BoardStyle
-import com.mrsanglier.tsumegohero.game.model.BoardSize
 import com.mrsanglier.tsumegohero.game.model.Cell
 import com.mrsanglier.tsumegohero.game.model.Move
 import com.mrsanglier.tsumegohero.game.model.Stone
 
 internal fun DrawScope.drawBoard(
-    boardSize: BoardSize,
+    boardSize: Int,
     style: BoardStyle,
     blackStones: Set<Cell>,
     whiteStones: Set<Cell>,
@@ -32,14 +31,14 @@ internal fun DrawScope.drawBoard(
     badMoves: Set<Cell>?,
     lastMoveAlpha: Float = 1f,
 ) {
-    val cellSpacing = minOf(size.width, size.height) / (boardSize.size - 1 + 2 * BORDER_SPACING_COEF)
+    val cellSpacing = minOf(size.width, size.height) / (boardSize - 1 + 2 * BORDER_SPACING_COEF)
     val boarderSpacing = cellSpacing * BORDER_SPACING_COEF
 
     val startOffset = Offset(x = boarderSpacing, y = boarderSpacing)
     val endOffset = boarderSpacing
 
     // Draw column lines
-    for (x in 0..<boardSize.size) {
+    for (x in 0..<boardSize) {
         val startOffset = startOffset + Offset(x = x * cellSpacing, y = 0f)
         val endOffset = startOffset.copy(y = this.size.height - endOffset)
         drawLine(
@@ -51,7 +50,7 @@ internal fun DrawScope.drawBoard(
     }
 
     // Draw row lines
-    for (y in 0..<boardSize.size) {
+    for (y in 0..<boardSize) {
         val startOffset = startOffset + Offset(x = 0f, y = y * cellSpacing)
         val endOffset = startOffset.copy(x = this.size.width - endOffset)
         drawLine(
@@ -63,15 +62,14 @@ internal fun DrawScope.drawBoard(
     }
 
     // Draw hoshi
-    for (x in 0..<boardSize.size) {
-        for (y in 0..<boardSize.size) {
-            if ((x - 3) % 6 == 0 && (y - 3) % 6 == 0) {
-                drawCircle(
-                    center = Offset(x = x * cellSpacing, y = y * cellSpacing) + startOffset,
-                    radius = cellSpacing * 0.1f,
-                    color = style.gridColor,
-                )
-            }
+    val hoshiLines = hoshiLines(boardSize)
+    for (x in hoshiLines) {
+        for (y in hoshiLines) {
+            drawCircle(
+                center = Offset(x = x * cellSpacing, y = y * cellSpacing) + startOffset,
+                radius = cellSpacing * 0.1f,
+                color = style.gridColor,
+            )
         }
     }
 
@@ -155,6 +153,14 @@ internal fun DrawScope.drawBoard(
             alpha = lastMoveAlpha,
         )
     }
+}
+
+/** Lines carrying the star points: 4-4 (or 3-3 on small boards) corners, plus the center on odd sizes. */
+private fun hoshiLines(boardSize: Int): List<Int> {
+    if (boardSize < 7) return emptyList()
+    val edge = if (boardSize >= 13) 3 else 2
+    val center = (boardSize / 2).takeIf { boardSize % 2 == 1 }
+    return listOfNotNull(edge, center, boardSize - 1 - edge)
 }
 
 private fun DrawScope.drawStone(

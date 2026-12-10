@@ -2,7 +2,6 @@ package com.mrsanglier.tsumegohero.game.delegate
 
 import com.mrsanglier.tsumegohero.game.model.Board
 import com.mrsanglier.tsumegohero.game.model.BoardConfig
-import com.mrsanglier.tsumegohero.game.model.BoardSize
 import com.mrsanglier.tsumegohero.game.model.Cell
 import com.mrsanglier.tsumegohero.game.model.Grid
 import com.mrsanglier.tsumegohero.game.model.Move
@@ -46,8 +45,8 @@ class DeriveTsumegoDelegateImpl : DeriveTsumegoDelegate {
         )
     }
 
-    private fun Cell.rotate(rotation: Rotation, boardSize: BoardSize): Cell {
-        val n = boardSize.size - 1
+    private fun Cell.rotate(rotation: Rotation, boardSize: Int): Cell {
+        val n = boardSize - 1
         return when (rotation) {
             Rotation.`90` -> Cell(n - y, x)
             Rotation.`180` -> Cell(n - x, n - y)
@@ -58,7 +57,7 @@ class DeriveTsumegoDelegateImpl : DeriveTsumegoDelegate {
 
     private fun Cell.transpose(): Cell = Cell(y, x)
 
-    private fun MoveNode.derive(rotation: Rotation, boardSize: BoardSize, swapColor: Boolean, transpose: Boolean): MoveNode {
+    private fun MoveNode.derive(rotation: Rotation, boardSize: Int, swapColor: Boolean, transpose: Boolean): MoveNode {
         val cell = if (transpose) move.gameMove.transpose() else move.gameMove
         return this.copy(
             move = Move(

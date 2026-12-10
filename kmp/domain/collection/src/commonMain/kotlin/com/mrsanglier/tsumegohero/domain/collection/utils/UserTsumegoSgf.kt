@@ -3,7 +3,6 @@ package com.mrsanglier.tsumegohero.domain.collection.utils
 import com.mrsanglier.tsumegohero.data.model.game.Rank
 import com.mrsanglier.tsumegohero.domain.collection.model.TsumegoDraft
 import com.mrsanglier.tsumegohero.game.model.Board
-import com.mrsanglier.tsumegohero.game.model.BoardSize
 import com.mrsanglier.tsumegohero.game.model.Cell
 import com.mrsanglier.tsumegohero.game.model.Move
 import com.mrsanglier.tsumegohero.game.model.RootNode
@@ -20,7 +19,7 @@ import com.mrsanglier.tsumegohero.game.utils.SgfParser
 object UserTsumegoSgf {
 
     fun write(draft: TsumegoDraft, rank: Rank?): String = buildString {
-        append("(;GM[1]FF[4]CA[UTF-8]SZ[${draft.boardSize.size}]")
+        append("(;GM[1]FF[4]CA[UTF-8]SZ[${draft.boardSize}]")
         rank?.let { append("C[${it.rawValue}]") }
         if (draft.blackStones.isNotEmpty()) {
             append("AB")
@@ -37,8 +36,8 @@ object UserTsumegoSgf {
     /** @return the initial position and the solution tree of a user problem. */
     fun read(sgf: String): Pair<Board, RootNode> {
         val cleaned = sgf.replace(WHITESPACE_REGEX, "")
-        val size = SIZE_REGEX.find(cleaned)?.groupValues?.get(1)?.toInt() ?: BoardSize.X19.size
-        val board = Board(BoardSize.fromValue(size) ?: BoardSize.X19)
+        val size = SIZE_REGEX.find(cleaned)?.groupValues?.get(1)?.toInt() ?: Board.DEFAULT_SIZE
+        val board = Board(size.takeIf(Board::isValidSize) ?: Board.DEFAULT_SIZE)
         SgfParser.parseInitialStones(cleaned, "AB").forEach { board.setupStone(it, Stone.BLACK) }
         SgfParser.parseInitialStones(cleaned, "AW").forEach { board.setupStone(it, Stone.WHITE) }
         val root = SgfParser.parseTree(SgfParser.tokenize(cleaned).drop(2))

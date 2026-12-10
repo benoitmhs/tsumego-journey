@@ -31,7 +31,6 @@ internal fun SolutionsStepContent(
     ) {
         Board(
             boardUiState = uiState.solutionsBoardUiState,
-            boardSize = uiState.boardSize,
             onClickCell = onClickCell,
             goodMoves = uiState.goodMoves,
             badMoves = uiState.badMoves,

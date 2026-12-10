@@ -4,7 +4,6 @@ import com.mrsanglier.tsumegohero.core.error.THGameError
 import com.mrsanglier.tsumegohero.core.error.toError
 import com.mrsanglier.tsumegohero.data.model.game.Rank
 import com.mrsanglier.tsumegohero.game.model.Board
-import com.mrsanglier.tsumegohero.game.model.BoardSize
 import com.mrsanglier.tsumegohero.game.model.Stone
 import com.mrsanglier.tsumegohero.game.model.Tsumego
 import com.mrsanglier.tsumegohero.game.utils.SgfParser.parseInitialStones
@@ -20,16 +19,15 @@ class ParseSgfTsumegoDelegateImpl : ParseSgfTsumegoDelegate {
         val cleaned = sgf.replace(WHITESPACE_REGEX, "")
 
         val size = SIZE_REGEX
-            .find(cleaned)?.groupValues?.get(1)?.toInt() ?: 19
+            .find(cleaned)?.groupValues?.get(1)?.toInt() ?: Board.DEFAULT_SIZE
         val difficulty = COMMENT_REGEX
             .find(cleaned)?.groupValues?.get(1)
             ?.uppercase()
             ?.let(Rank::safeValueOf)
             ?: throw THGameError.Code.SgfFormatNotSupported.toError("Tsumego rank is missing")
-        val boardSize = BoardSize.fromValue(size)
-            ?: throw THGameError.Code.SgfFormatNotSupported.toError("Invalid board size", "Board size: $size")
+        if (!Board.isValidSize(size)) throw THGameError.Code.SgfFormatNotSupported.toError("Invalid board size", "Board size: $size")
 
-        val board = Board(boardSize)
+        val board = Board(size)
 
         parseInitialStones(cleaned, "AB")
             .ifEmpty {

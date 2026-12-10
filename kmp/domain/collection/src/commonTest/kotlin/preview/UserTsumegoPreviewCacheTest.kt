@@ -3,7 +3,6 @@ package preview
 import com.mrsanglier.tsumegohero.data.model.collection.UserTsumego
 import com.mrsanglier.tsumegohero.domain.collection.utils.PreviewGeometry
 import com.mrsanglier.tsumegohero.domain.collection.utils.UserTsumegoPreviewCache
-import com.mrsanglier.tsumegohero.game.model.BoardSize
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlin.time.Instant
@@ -23,7 +22,7 @@ class UserTsumegoPreviewCacheTest : FunSpec({
     fun cacheCountingReads(read: MutableList<String>, unreadable: Set<String> = emptySet()) =
         UserTsumegoPreviewCache { tsumego ->
             read += tsumego.id
-            if (tsumego.sgf in unreadable) null else PreviewGeometry(BoardSize.X9, emptySet(), emptySet(), null)
+            if (tsumego.sgf in unreadable) null else PreviewGeometry(9, emptySet(), emptySet(), null)
         }
 
     test("a problem is read again only when its sgf changed") {

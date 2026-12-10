@@ -18,7 +18,6 @@ import com.mrsanglier.tsumegohero.domain.collection.usecase.PlayEditionMoveUseCa
 import com.mrsanglier.tsumegohero.domain.collection.usecase.SaveUserTsumegoUseCase
 import com.mrsanglier.tsumegohero.game.game.section.BoardUiState
 import com.mrsanglier.tsumegohero.game.model.Board
-import com.mrsanglier.tsumegohero.game.model.BoardSize
 import com.mrsanglier.tsumegohero.game.model.Cell
 import com.mrsanglier.tsumegohero.game.model.Move
 import com.mrsanglier.tsumegohero.game.model.Stone
@@ -233,15 +232,16 @@ internal abstract class ProblemEditionViewModel(
         return ProblemEditionViewModelState(
             screenTitle = screenTitle(),
             step = step,
-            boardSize = boardSize,
             mainButton = mainButton(),
             initialBoardUiState = BoardUiState(
+                boardSize = boardSize,
                 blackStones = blackStones,
                 whiteStones = whiteStones,
             ),
             tool = tool,
             firstPlayer = firstPlayer,
             solutionsBoardUiState = BoardUiState(
+                boardSize = boardSize,
                 blackStones = solutionsBoard.blackStones,
                 whiteStones = solutionsBoard.whiteStones,
                 cropBoard = getEditionCropBoardUseCase(initialBoard = draft.initialBoard(), sequences = tree.paths),
@@ -287,7 +287,7 @@ internal abstract class ProblemEditionViewModel(
 /** @property currentBoard position of the solutions step; null means the initial position */
 internal data class EditionData(
     val step: EditionStep = EditionStep.Board,
-    val boardSize: BoardSize = BoardSize.X19,
+    val boardSize: Int = Board.DEFAULT_SIZE,
     val tool: EditionTool = EditionTool.Black,
     val blackStones: Set<Cell> = emptySet(),
     val whiteStones: Set<Cell> = emptySet(),

@@ -26,8 +26,8 @@ class GetCropBoardDelegateImpl : GetCropBoardDelegate {
         val boardBoardSection = BoardSection(
             0,
             0,
-            initialBoard.boardSize.size - 1,
-            initialBoard.boardSize.size - 1,
+            initialBoard.boardSize - 1,
+            initialBoard.boardSize - 1,
         )
         val tsumegoBoardSection = getTsumegoBoardSection(initialBoard, root)
 

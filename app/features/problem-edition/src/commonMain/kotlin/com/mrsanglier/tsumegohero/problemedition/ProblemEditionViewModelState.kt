@@ -4,7 +4,6 @@ import androidx.compose.runtime.Immutable
 import com.mrsanglier.tsumegohero.coreui.componants.button.THButtonState
 import com.mrsanglier.tsumegohero.coreui.componants.text.TextSpec
 import com.mrsanglier.tsumegohero.game.game.section.BoardUiState
-import com.mrsanglier.tsumegohero.game.model.BoardSize
 import com.mrsanglier.tsumegohero.game.model.Cell
 import com.mrsanglier.tsumegohero.game.model.Stone
 
@@ -22,7 +21,6 @@ internal enum class EditionTool {
 internal data class ProblemEditionViewModelState(
     val screenTitle: TextSpec? = null,
     val step: EditionStep = EditionStep.Board,
-    val boardSize: BoardSize = BoardSize.X19,
     val mainButton: THButtonState? = null,
     // Board step
     val initialBoardUiState: BoardUiState = BoardUiState(),

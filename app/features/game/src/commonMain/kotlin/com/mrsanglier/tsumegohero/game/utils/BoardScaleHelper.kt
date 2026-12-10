@@ -3,14 +3,13 @@ package com.mrsanglier.tsumegohero.game.utils
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import com.mrsanglier.tsumegohero.game.game.composable.BORDER_SPACING_COEF
-import com.mrsanglier.tsumegohero.game.model.BoardSize
 import com.mrsanglier.tsumegohero.game.model.Cell
 import com.mrsanglier.tsumegohero.game.model.Corner
 import com.mrsanglier.tsumegohero.game.model.CropBoard
 
-internal fun CropBoard?.getScaleFactor(boardSize: BoardSize): Float {
+internal fun CropBoard?.getScaleFactor(boardSize: Int): Float {
     if (this == null) return 1f
-    val originSize = boardSize.size
+    val originSize = boardSize
 
     val frameMaxLength = maxOf(boardSection.xMax - boardSection.xMin, boardSection.yMax - boardSection.yMin)
     val scaledSize = (frameMaxLength + 2).coerceAtMost(originSize)
@@ -25,7 +24,7 @@ internal fun convertOffsetToCell(
     offset: Offset,
     size: Size,
     scaleFactor: Float,
-    boardSize: BoardSize,
+    boardSize: Int,
     cropBoard: CropBoard?,
 ): Cell? {
     val scaledOffset = unscaleOffset(
@@ -34,7 +33,7 @@ internal fun convertOffsetToCell(
         pivot = cropBoard?.corner.getScalingPivot(size),
     )
 
-    val cellSize = size.width / (BORDER_SPACING_COEF + boardSize.size)
+    val cellSize = size.width / (BORDER_SPACING_COEF + boardSize)
 
     // Remove border offset
     val borderDiff = ((cellSize * BORDER_SPACING_COEF) - (cellSize / 2)).coerceAtLeast(0f)
@@ -44,7 +43,7 @@ internal fun convertOffsetToCell(
     val (x, y) = rawOffset.div(cellSize).let { (xf, yf) -> xf.toInt() to yf.toInt() }
 
     return Cell(x, y).takeIf {
-        x in 0..<boardSize.size && y in 0..<boardSize.size
+        x in 0..<boardSize && y in 0..<boardSize
     }
 }
 

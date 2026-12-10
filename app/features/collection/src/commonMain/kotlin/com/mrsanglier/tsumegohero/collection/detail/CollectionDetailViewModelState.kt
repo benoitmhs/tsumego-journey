@@ -3,7 +3,6 @@ package com.mrsanglier.tsumegohero.collection.detail
 import androidx.compose.runtime.Immutable
 import com.mrsanglier.tsumegohero.coreui.componants.text.TextSpec
 import com.mrsanglier.tsumegohero.game.game.section.BoardUiState
-import com.mrsanglier.tsumegohero.game.model.BoardSize
 
 /** @property problems null while loading */
 @Immutable
@@ -22,7 +21,6 @@ internal data class TsumegoGridItemState(
     val id: String,
     val title: TextSpec,
     val difficulty: TextSpec?,
-    val boardSize: BoardSize,
     val boardUiState: BoardUiState,
     /** Failed again and again in reflex review */
     val isLeech: Boolean = false,

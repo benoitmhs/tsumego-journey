@@ -1,7 +1,6 @@
 package com.example.database_generator
 
 import com.example.database_generator.model.Board
-import com.example.database_generator.model.BoardSize
 import com.example.database_generator.model.Rank
 import com.example.database_generator.model.RawTsumego
 import com.example.database_generator.model.Stone
@@ -40,16 +39,15 @@ private fun parseSgfTsumego(sgf: String): Tsumego {
     val cleaned = sgf.replace(Regex("\\s"), "")
 
     val size = Regex("SZ\\[(\\d+)]")
-        .find(cleaned)?.groupValues?.get(1)?.toInt() ?: 19
+        .find(cleaned)?.groupValues?.get(1)?.toInt() ?: Board.DEFAULT_SIZE
     val difficulty = Regex("C\\[([^]]*)]")
         .find(cleaned)?.groupValues?.get(1)
         ?.uppercase()
         ?.let(Rank::safeValueOf)
         ?: throw SgfParseException("Tsumego rank is missing")
-    val boardSize = BoardSize.fromValue(size)
-        ?: throw SgfParseException("Invalid board size, Board size: $size")
+    if (size !in 1..Board.MAX_SIZE) throw SgfParseException("Invalid board size, Board size: $size")
 
-    val board = Board(boardSize)
+    val board = Board(size)
 
     parseInitialStones(cleaned, "AB")
         .ifEmpty {

@@ -44,7 +44,6 @@ internal fun BoardStepContent(
 
         Board(
             boardUiState = uiState.initialBoardUiState,
-            boardSize = uiState.boardSize,
             onClickCell = onClickCell,
             modifier = Modifier.fillMaxWidth(),
         )

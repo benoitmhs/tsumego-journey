@@ -43,7 +43,6 @@ internal fun TsumegoGridItem(
         ) {
             Board(
                 boardUiState = state.boardUiState,
-                boardSize = state.boardSize,
                 onClickCell = null,
                 modifier = Modifier.fillMaxWidth(),
             )

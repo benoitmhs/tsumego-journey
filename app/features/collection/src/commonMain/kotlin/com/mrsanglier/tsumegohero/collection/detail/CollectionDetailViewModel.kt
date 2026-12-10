@@ -307,8 +307,8 @@ class CollectionDetailViewModel(
         id = id,
         title = title?.toTextSpec() ?: THString.collection_detail_untitledProblem.toTextSpec(index + 1),
         difficulty = rank?.rawValue?.lowercase()?.toTextSpec(),
-        boardSize = boardSize,
         boardUiState = BoardUiState(
+            boardSize = boardSize,
             blackStones = blackStones,
             whiteStones = whiteStones,
             cropBoard = cropBoard,

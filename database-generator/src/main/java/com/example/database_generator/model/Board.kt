@@ -5,10 +5,10 @@ import com.example.database_generator.utils.copy
 typealias Grid = Array<Array<Stone?>>
 
 class Board(
-    val boardSize: BoardSize,
+    val boardSize: Int = DEFAULT_SIZE,
     val grid: Grid =
-        Array(boardSize.size) {
-            Array(boardSize.size) { null }
+        Array(boardSize) {
+            Array(boardSize) { null }
         },
     val moveIndex: Int = 0,
     val previousHash: Long? = null,
@@ -50,10 +50,15 @@ class Board(
         if (onBoard(cell)) grid[cell.y][cell.x] else null
 
     fun setupStone(cell: Cell, stone: Stone) {
-        if (cell.x in 0 until boardSize.size && cell.y in 0 until boardSize.size)
+        if (cell.x in 0 until boardSize && cell.y in 0 until boardSize)
             grid[cell.y][cell.x] = stone
     }
 
     fun onBoard(cell: Cell): Boolean =
-        cell.x in 0 until boardSize.size && cell.y in 0 until boardSize.size
+        cell.x in 0 until boardSize && cell.y in 0 until boardSize
+
+    companion object {
+        const val DEFAULT_SIZE: Int = 19
+        const val MAX_SIZE: Int = 26
+    }
 }

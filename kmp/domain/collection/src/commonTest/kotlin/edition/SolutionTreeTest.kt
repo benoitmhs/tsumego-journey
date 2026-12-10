@@ -4,7 +4,6 @@ import com.mrsanglier.tsumegohero.domain.collection.model.SolutionSequence
 import com.mrsanglier.tsumegohero.domain.collection.model.SolutionTree
 import com.mrsanglier.tsumegohero.domain.collection.model.TsumegoDraft
 import com.mrsanglier.tsumegohero.domain.collection.utils.UserTsumegoSgf
-import com.mrsanglier.tsumegohero.game.model.BoardSize
 import com.mrsanglier.tsumegohero.game.model.Cell
 import com.mrsanglier.tsumegohero.game.model.Move
 import com.mrsanglier.tsumegohero.game.model.Stone
@@ -65,7 +64,7 @@ class SolutionTreeTest : FunSpec({
             .add(listOf(b1, w2)).mark(listOf(b1, w2), isCorrect = true)
             .add(listOf(b1bis)).mark(listOf(b1bis), isCorrect = false)
         val draft = TsumegoDraft(
-            boardSize = BoardSize.X9,
+            boardSize = 9,
             blackStones = setOf(Cell(4, 4)),
             whiteStones = setOf(Cell(5, 5)),
             solutions = tree.toSequences(),

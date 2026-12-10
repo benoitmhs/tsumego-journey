@@ -2,13 +2,12 @@ package com.mrsanglier.tsumegohero.domain.collection.utils
 
 import com.mrsanglier.tsumegohero.data.model.collection.UserTsumego
 import com.mrsanglier.tsumegohero.domain.collection.model.UserTsumegoPreview
-import com.mrsanglier.tsumegohero.game.model.BoardSize
 import com.mrsanglier.tsumegohero.game.model.Cell
 import com.mrsanglier.tsumegohero.game.model.CropBoard
 
 /** Part of a preview that depends only on the SGF, the costly part to build. */
 data class PreviewGeometry(
-    val boardSize: BoardSize,
+    val boardSize: Int,
     val blackStones: Set<Cell>,
     val whiteStones: Set<Cell>,
     val cropBoard: CropBoard?,

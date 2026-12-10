@@ -1,9 +1,9 @@
 package edition
 
+import com.mrsanglier.tsumegohero.game.model.Board
 import com.mrsanglier.tsumegohero.domain.collection.model.TsumegoDraft
 import com.mrsanglier.tsumegohero.domain.collection.usecase.GetEditionCropBoardUseCase
 import com.mrsanglier.tsumegohero.game.delegate.GetCropBoardDelegateImpl
-import com.mrsanglier.tsumegohero.game.model.BoardSize
 import com.mrsanglier.tsumegohero.game.model.Cell
 import com.mrsanglier.tsumegohero.game.model.Corner
 import com.mrsanglier.tsumegohero.game.model.Move
@@ -14,7 +14,7 @@ import io.kotest.matchers.shouldBe
 class TsumegoDraftTest : FunSpec({
 
     val draft = TsumegoDraft(
-        boardSize = BoardSize.X19,
+        boardSize = Board.DEFAULT_SIZE,
         blackStones = setOf(Cell(1, 0), Cell(2, 1)),
         whiteStones = setOf(Cell(0, 1), Cell(3, 2)),
     )

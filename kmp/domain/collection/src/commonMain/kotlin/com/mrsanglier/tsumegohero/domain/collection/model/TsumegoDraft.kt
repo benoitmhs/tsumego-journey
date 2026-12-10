@@ -1,14 +1,13 @@
 package com.mrsanglier.tsumegohero.domain.collection.model
 
 import com.mrsanglier.tsumegohero.game.model.Board
-import com.mrsanglier.tsumegohero.game.model.BoardSize
 import com.mrsanglier.tsumegohero.game.model.Cell
 import com.mrsanglier.tsumegohero.game.model.Move
 import com.mrsanglier.tsumegohero.game.model.Stone
 
 /** A problem being entered manually, before it is saved in a collection. */
 data class TsumegoDraft(
-    val boardSize: BoardSize,
+    val boardSize: Int = Board.DEFAULT_SIZE,
     val blackStones: Set<Cell>,
     val whiteStones: Set<Cell>,
     val solutions: List<SolutionSequence> = emptyList(),

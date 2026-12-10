@@ -1,7 +1,6 @@
 package com.mrsanglier.tsumegohero.domain.collection.model
 
 import com.mrsanglier.tsumegohero.data.model.game.Rank
-import com.mrsanglier.tsumegohero.game.model.BoardSize
 import com.mrsanglier.tsumegohero.game.model.Cell
 import com.mrsanglier.tsumegohero.game.model.CropBoard
 
@@ -10,7 +9,7 @@ data class UserTsumegoPreview(
     val id: String,
     val title: String?,
     val rank: Rank?,
-    val boardSize: BoardSize,
+    val boardSize: Int,
     val blackStones: Set<Cell>,
     val whiteStones: Set<Cell>,
     val cropBoard: CropBoard?,

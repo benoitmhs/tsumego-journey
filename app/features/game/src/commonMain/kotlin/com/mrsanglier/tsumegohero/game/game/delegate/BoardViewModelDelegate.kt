@@ -72,6 +72,7 @@ class BoardViewModelDelegateImpl(
 
         return BoardUiState(
             title = sgf.name.toTextSpec(),
+            boardSize = tsumego.initialBoard.boardSize,
             whiteStones = if (isRevealed) board.whiteStones else tsumego.initialBoard.whiteStones,
             blackStones = if (isRevealed) board.blackStones else tsumego.initialBoard.blackStones,
             cropBoard = cropBoard,
