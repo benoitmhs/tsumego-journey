@@ -62,15 +62,12 @@ internal fun DrawScope.drawBoard(
     }
 
     // Draw hoshi
-    val hoshiLines = hoshiLines(boardSize)
-    for (x in hoshiLines) {
-        for (y in hoshiLines) {
-            drawCircle(
-                center = Offset(x = x * cellSpacing, y = y * cellSpacing) + startOffset,
-                radius = cellSpacing * 0.1f,
-                color = style.gridColor,
-            )
-        }
+    for ((x, y) in hoshiPoints(boardSize)) {
+        drawCircle(
+            center = Offset(x = x * cellSpacing, y = y * cellSpacing) + startOffset,
+            radius = cellSpacing * 0.1f,
+            color = style.gridColor,
+        )
     }
 
     // Draw Stones
@@ -155,12 +152,26 @@ internal fun DrawScope.drawBoard(
     }
 }
 
-/** Lines carrying the star points: 4-4 (or 3-3 on small boards) corners, plus the center on odd sizes. */
-private fun hoshiLines(boardSize: Int): List<Int> {
-    if (boardSize < 7) return emptyList()
-    val edge = if (boardSize >= 13) 3 else 2
-    val center = (boardSize / 2).takeIf { boardSize % 2 == 1 }
-    return listOfNotNull(edge, center, boardSize - 1 - edge)
+/**
+ * Star points by board size (always odd):
+ * - below 9: tengen only
+ * - 9 to 12: san-san (3-3) corners + tengen
+ * - 13 to 18: hoshi (4-4) corners + tengen
+ * - 19 and above: hoshi (4-4) corners + side points + tengen
+ */
+private fun hoshiPoints(boardSize: Int): List<Cell> {
+    val center = boardSize / 2
+    val edge = when {
+        boardSize < 9 -> null
+        boardSize < 13 -> 2
+        else -> 3
+    }
+    val corners = edge?.let { listOf(it, boardSize - 1 - it) }.orEmpty()
+    val lines = if (boardSize >= 19) corners + center else corners
+    return buildList {
+        lines.forEach { x -> lines.forEach { y -> add(Cell(x, y)) } }
+        add(Cell(center, center))
+    }.distinct()
 }
 
 private fun DrawScope.drawStone(

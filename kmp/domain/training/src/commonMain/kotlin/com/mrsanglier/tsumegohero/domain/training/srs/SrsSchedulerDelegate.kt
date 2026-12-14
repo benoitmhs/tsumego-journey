@@ -1,6 +1,7 @@
 package com.mrsanglier.tsumegohero.domain.training.srs
 
 import com.mrsanglier.tsumegohero.data.model.training.SrsCard
+import com.mrsanglier.tsumegohero.data.model.training.SrsStatus
 import kotlinx.datetime.LocalDate
 
 /**
@@ -15,5 +16,8 @@ interface SrsSchedulerDelegate {
     fun review(card: SrsCard, grade: SrsGrade, today: LocalDate): SrsCard
 
     /** Assimilation level between 0 and 1, shown under the board after a review. */
-    fun assimilation(card: SrsCard): Float
+    fun assimilation(card: SrsCard): Float = assimilation(card.status, card.intervalDays)
+
+    /** Assimilation level between 0 and 1 of a card in [status] with [intervalDays]. */
+    fun assimilation(status: SrsStatus, intervalDays: Int): Float
 }

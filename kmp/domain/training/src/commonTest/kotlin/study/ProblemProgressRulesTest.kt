@@ -48,9 +48,13 @@ class ProblemProgressRulesTest : FunSpec({
             progress.lastAttemptAt shouldBe date
         }
 
-        test("a failure or a skip resets the successes in a row") {
+        test("a failure resets the successes in a row") {
             after(mode, previous(mode, 1), Attempt.Result.Failure).consecutiveSuccess shouldBe 0
-            after(mode, previous(mode, 1), Attempt.Result.Skip).consecutiveSuccess shouldBe 0
+        }
+
+        test("a skip keeps the successes in a row") {
+            after(mode, previous(mode, 1), Attempt.Result.Skip).consecutiveSuccess shouldBe 1
+            after(mode, previous = null, result = Attempt.Result.Skip).consecutiveSuccess shouldBe 0
         }
     }
 

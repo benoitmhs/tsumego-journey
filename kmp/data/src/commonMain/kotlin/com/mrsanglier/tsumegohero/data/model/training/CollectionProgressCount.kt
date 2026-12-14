@@ -10,10 +10,14 @@ data class CollectionProgressCount(
     val count: Int,
 )
 
-/** Number of problems of a collection having a spaced repetition card in [status] (studied at least once). */
+/**
+ * Number of problems of a collection having a spaced repetition card in [status] with [intervalDays]
+ * (studied at least once).
+ */
 data class CollectionStudiedCount(
     val collectionId: String,
     val status: SrsStatus,
+    val intervalDays: Int,
     val count: Int,
 )
 

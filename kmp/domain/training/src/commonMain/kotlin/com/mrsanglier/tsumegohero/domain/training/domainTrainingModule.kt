@@ -16,6 +16,7 @@ import com.mrsanglier.tsumegohero.domain.training.usecase.ReviewSrsCardUseCase
 import com.mrsanglier.tsumegohero.domain.training.usecase.RecordCollectionResultUseCase
 import com.mrsanglier.tsumegohero.domain.training.usecase.ObserveCollectionStudiesUseCase
 import com.mrsanglier.tsumegohero.domain.training.usecase.ObserveLeechProblemsUseCase
+import com.mrsanglier.tsumegohero.domain.training.usecase.ObserveProblemStudiesUseCase
 import com.mrsanglier.tsumegohero.domain.training.usecase.ObserveTrainingOverviewUseCase
 import com.mrsanglier.tsumegohero.domain.training.usecase.RequeueFinishedCollectionUseCase
 import com.mrsanglier.tsumegohero.domain.training.usecase.ResetCollectionProgressUseCase
@@ -42,6 +43,7 @@ val domainTrainingModule: Module = module {
     singleOf(::IsReviewPileLowUseCase)
     singleOf(::GetDaysToNextReviewUseCase)
     singleOf(::ObserveLeechProblemsUseCase)
+    singleOf(::ObserveProblemStudiesUseCase)
     singleOf(::ObserveTrainingOverviewUseCase)
     singleOf(::GenerateCollectionUseCase)
 

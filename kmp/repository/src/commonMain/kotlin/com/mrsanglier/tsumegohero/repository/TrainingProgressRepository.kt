@@ -34,6 +34,12 @@ class TrainingProgressRepository(
     fun observeStudiedCounts(): Flow<List<CollectionStudiedCount>> =
         localTrainingProgressDatasource.observeStudiedCounts()
 
+    fun observeProgressOfCollection(mode: TrainingMode, collectionId: String): Flow<List<ProblemProgress>> =
+        localTrainingProgressDatasource.observeProgressOfCollection(mode, collectionId)
+
+    fun observeCardsOfCollection(collectionId: String): Flow<List<SrsCard>> =
+        localTrainingProgressDatasource.observeCardsOfCollection(collectionId)
+
     suspend fun upsertProgress(progress: ProblemProgress) {
         localTrainingProgressDatasource.upsertProgress(progress)
     }

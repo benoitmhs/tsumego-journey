@@ -23,11 +23,13 @@ data class RoomCollectionProgressCount(
 data class RoomCollectionStudiedCount(
     val collectionId: String,
     val status: SrsStatus,
+    val intervalDays: Int,
     val count: Int,
 ) {
     fun toAppModel(): CollectionStudiedCount = CollectionStudiedCount(
         collectionId = collectionId,
         status = status,
+        intervalDays = intervalDays,
         count = count,
     )
 }

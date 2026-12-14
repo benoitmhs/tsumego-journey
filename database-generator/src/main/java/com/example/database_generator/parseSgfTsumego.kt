@@ -45,7 +45,7 @@ private fun parseSgfTsumego(sgf: String): Tsumego {
         ?.uppercase()
         ?.let(Rank::safeValueOf)
         ?: throw SgfParseException("Tsumego rank is missing")
-    if (size !in 1..Board.MAX_SIZE) throw SgfParseException("Invalid board size, Board size: $size")
+    if (size !in 1..Board.MAX_SIZE || size % 2 == 0) throw SgfParseException("Invalid board size, Board size: $size")
 
     val board = Board(size)
 

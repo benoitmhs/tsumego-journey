@@ -1,5 +1,7 @@
 package com.mrsanglier.tsumegohero.domain.collection.utils
 
+import com.mrsanglier.tsumegohero.core.error.THGameError
+import com.mrsanglier.tsumegohero.core.error.toError
 import com.mrsanglier.tsumegohero.data.model.game.Rank
 import com.mrsanglier.tsumegohero.domain.collection.model.TsumegoDraft
 import com.mrsanglier.tsumegohero.game.model.Board
@@ -37,7 +39,10 @@ object UserTsumegoSgf {
     fun read(sgf: String): Pair<Board, RootNode> {
         val cleaned = sgf.replace(WHITESPACE_REGEX, "")
         val size = SIZE_REGEX.find(cleaned)?.groupValues?.get(1)?.toInt() ?: Board.DEFAULT_SIZE
-        val board = Board(size.takeIf(Board::isValidSize) ?: Board.DEFAULT_SIZE)
+        if (!Board.isValidSize(size)) {
+            throw THGameError.Code.SgfFormatNotSupported.toError("Invalid board size", "Board size: $size")
+        }
+        val board = Board(size)
         SgfParser.parseInitialStones(cleaned, "AB").forEach { board.setupStone(it, Stone.BLACK) }
         SgfParser.parseInitialStones(cleaned, "AW").forEach { board.setupStone(it, Stone.WHITE) }
         val root = SgfParser.parseTree(SgfParser.tokenize(cleaned).drop(2))

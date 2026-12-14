@@ -82,9 +82,9 @@ class Sm2SrsSchedulerDelegateImpl(
     }
 
     /** Logarithmic: each review moves the bar by a similar step (1 day: 0, 10 days: ~50%, 90 days: 1). */
-    override fun assimilation(card: SrsCard): Float = when (card.status) {
+    override fun assimilation(status: SrsStatus, intervalDays: Int): Float = when (status) {
         SrsStatus.Learned, SrsStatus.Known -> 1f
-        SrsStatus.Active -> (ln(card.intervalDays.toDouble()) / ln(Config.Srs.LEARNED_INTERVAL_DAYS.toDouble()))
+        SrsStatus.Active -> (ln(intervalDays.toDouble()) / ln(Config.Srs.LEARNED_INTERVAL_DAYS.toDouble()))
             .toFloat()
             .coerceIn(0f, 1f)
     }

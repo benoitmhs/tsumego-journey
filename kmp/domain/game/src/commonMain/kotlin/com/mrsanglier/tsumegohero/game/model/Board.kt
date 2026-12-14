@@ -63,6 +63,7 @@ class Board(
         /** SGF coordinates are single lowercase letters (a..z). */
         const val MAX_SIZE: Int = 26
 
-        fun isValidSize(size: Int): Boolean = size in 1..MAX_SIZE
+        /** Odd sizes only: the board needs a center line (tengen, side hoshi). */
+        fun isValidSize(size: Int): Boolean = size in 1..MAX_SIZE && size % 2 == 1
     }
 }

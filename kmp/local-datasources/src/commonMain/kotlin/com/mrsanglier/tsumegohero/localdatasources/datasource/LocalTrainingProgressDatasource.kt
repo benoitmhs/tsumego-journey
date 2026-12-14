@@ -36,6 +36,12 @@ class LocalTrainingProgressDatasource(
     fun observeStudiedCounts(): Flow<List<CollectionStudiedCount>> =
         dao.observeStudiedCounts().map { counts -> counts.map { it.toAppModel() } }
 
+    fun observeProgressOfCollection(mode: TrainingMode, collectionId: String): Flow<List<ProblemProgress>> =
+        dao.observeProgressOfCollection(mode, collectionId).map { progress -> progress.map { it.toAppModel() } }
+
+    fun observeCardsOfCollection(collectionId: String): Flow<List<SrsCard>> =
+        dao.observeCardsOfCollection(collectionId).map { cards -> cards.map { it.toAppModel() } }
+
     suspend fun upsertProgress(progress: ProblemProgress) {
         dao.upsertProgress(RoomProblemProgress.fromAppModel(progress))
     }

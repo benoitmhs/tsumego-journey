@@ -44,6 +44,12 @@ import com.mrsanglier.tsumegohero.data.model.game.TrainingMode
 import com.mrsanglier.tsumegohero.domain.training.model.CollectionStudy
 import com.mrsanglier.tsumegohero.domain.training.usecase.ObserveCollectionStudiesUseCase
 import com.mrsanglier.tsumegohero.domain.training.usecase.ObserveLeechProblemsUseCase
+import com.mrsanglier.tsumegohero.domain.training.usecase.ObserveProblemStudiesUseCase
+import com.mrsanglier.tsumegohero.domain.training.model.ProblemStudy
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import com.mrsanglier.tsumegohero.domain.training.usecase.RequeueFinishedCollectionUseCase
 import com.mrsanglier.tsumegohero.domain.training.usecase.SetCollectionStudyModeUseCase
 import kotlinx.coroutines.flow.asStateFlow
@@ -61,6 +67,7 @@ import io.github.vinceglb.filekit.name
 import io.github.vinceglb.filekit.nameWithoutExtension
 import io.github.vinceglb.filekit.readString
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class CollectionDetailViewModel(
     private val snackbarManager: SnackbarManager,
     private val loadingManager: LoadingManager,
@@ -73,6 +80,7 @@ class CollectionDetailViewModel(
     observeCollectionDetailUseCase: ObserveCollectionDetailUseCase,
     observeCollectionStudiesUseCase: ObserveCollectionStudiesUseCase,
     observeLeechProblemsUseCase: ObserveLeechProblemsUseCase,
+    observeProblemStudiesUseCase: ObserveProblemStudiesUseCase,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -92,6 +100,19 @@ class CollectionDetailViewModel(
     private val _bottomSheet = MutableStateFlow<THModalBottomSheetState?>(null)
     internal val bottomSheet: StateFlow<THModalBottomSheetState?> = _bottomSheet.asStateFlow()
 
+    private val studyFlow = observeCollectionStudiesUseCase()
+        .map { studies -> studies[args.collectionId] }
+        .onEach { study = it }
+
+    /** Study state of the problems, by problem id, in the mode of the collection */
+    private val problemStudiesFlow = studyFlow
+        .map { it?.mode }
+        .distinctUntilChanged()
+        .flatMapLatest { mode ->
+            mode?.let { observeProblemStudiesUseCase(args.collectionId, it).map { studies -> mode to studies } }
+                ?: flowOf(null)
+        }
+
     internal val uiState: StateFlow<CollectionDetailViewModelState> =
         combine(
             observeCollectionDetailUseCase(args.collectionId)
@@ -102,13 +123,18 @@ class CollectionDetailViewModel(
                 },
             isEditMode,
             editedName,
-            observeCollectionStudiesUseCase().map { studies -> studies[args.collectionId] }.onEach { study = it },
-            observeLeechProblemsUseCase(args.collectionId),
-        ) { detail, isEditMode, editedName, study, leechIds ->
+            studyFlow,
+            combine(observeLeechProblemsUseCase(args.collectionId), problemStudiesFlow, ::Pair),
+        ) { detail, isEditMode, editedName, study, (leechIds, problemStudies) ->
             CollectionDetailViewModelState(
                 title = (detail?.collection?.name ?: args.collectionName)?.toTextSpec(),
                 problems = detail?.problems?.mapIndexed { index, problem ->
-                    problem.toItemState(index).copy(isLeech = problem.id in leechIds)
+                    problem.toItemState(index).copy(
+                        isLeech = problem.id in leechIds,
+                        study = problemStudies
+                            ?.takeUnless { isEditMode }
+                            ?.let { (mode, studies) -> studies[problem.id]?.toUiState(mode) },
+                    )
                 },
                 isEditMode = isEditMode,
                 editedName = editedName.takeIf { isEditMode },
@@ -314,6 +340,21 @@ class CollectionDetailViewModel(
             cropBoard = cropBoard,
         ),
     )
+
+    private fun ProblemStudy.toUiState(mode: TrainingMode): ProblemStudyUiState = when (this) {
+        ProblemStudy.Mastered -> ProblemStudyUiState.Mastered(mode)
+        is ProblemStudy.Assimilation -> ProblemStudyUiState.Assimilation(mode, ratio)
+        is ProblemStudy.Series -> ProblemStudyUiState.Series(
+            mode = mode,
+            slots = List(requiredCount) { slot ->
+                when {
+                    slot < successCount -> ProblemStudyUiState.SeriesSlot.Success
+                    slot == 0 && isFailed -> ProblemStudyUiState.SeriesSlot.Failure
+                    else -> ProblemStudyUiState.SeriesSlot.Pending
+                }
+            },
+        )
+    }
 
     internal sealed interface NavEvent {
         data object Back : NavEvent

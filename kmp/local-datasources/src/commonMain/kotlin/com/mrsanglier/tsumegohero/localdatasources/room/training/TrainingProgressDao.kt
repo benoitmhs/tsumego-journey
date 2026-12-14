@@ -53,13 +53,31 @@ interface TrainingProgressDao {
 
     @Query(
         """
-        SELECT t.collectionId AS collectionId, c.status AS status, COUNT(*) AS count
+        SELECT t.collectionId AS collectionId, c.status AS status, c.intervalDays AS intervalDays, COUNT(*) AS count
         FROM srs_card c
         INNER JOIN user_tsumego t ON t.id = c.userTsumegoId
-        GROUP BY t.collectionId, c.status
+        GROUP BY t.collectionId, c.status, c.intervalDays
     """
     )
     fun observeStudiedCounts(): Flow<List<RoomCollectionStudiedCount>>
+
+    @Query(
+        """
+        SELECT p.* FROM problem_progress p
+        INNER JOIN user_tsumego t ON t.id = p.userTsumegoId
+        WHERE p.mode = :mode AND t.collectionId = :collectionId
+    """
+    )
+    fun observeProgressOfCollection(mode: TrainingMode, collectionId: String): Flow<List<RoomProblemProgress>>
+
+    @Query(
+        """
+        SELECT c.* FROM srs_card c
+        INNER JOIN user_tsumego t ON t.id = c.userTsumegoId
+        WHERE t.collectionId = :collectionId
+    """
+    )
+    fun observeCardsOfCollection(collectionId: String): Flow<List<RoomSrsCard>>
 
     // Problem progress
 

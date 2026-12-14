@@ -9,7 +9,7 @@ import kotlin.time.Instant
 object ProblemProgressRules {
 
     /**
-     * Progress of a problem after an attempt. A failure or a skip resets the successes in a row.
+     * Progress of a problem after an attempt. A failure resets the successes in a row, a skip keeps them.
      * In precision, a success out of time neither counts as a success nor as a failure: only the attempt date moves.
      */
     @Suppress("LongParameterList")
@@ -25,14 +25,16 @@ object ProblemProgressRules {
         val consecutiveSuccess = when (mode) {
             TrainingMode.Flash -> error("Reflex problems are tracked by spaced repetition")
             TrainingMode.Classical -> when {
-                result != Attempt.Result.Success -> 0
+                result == Attempt.Result.Failure -> 0
+                result == Attempt.Result.Skip -> previousSuccess
                 resolutionTimeMs > Config.Game.CLASSICAL_TIME.inWholeMilliseconds -> previousSuccess
                 else -> minOf(previousSuccess + 1, CollectionStudyRules.PRECISION_SUCCESS_TO_VALIDATE)
             }
 
             TrainingMode.Difficult -> when (result) {
                 Attempt.Result.Success -> minOf(previousSuccess + 1, CollectionStudyRules.DEPTH_SUCCESS_TO_VALIDATE)
-                Attempt.Result.Failure, Attempt.Result.Skip -> 0
+                Attempt.Result.Failure -> 0
+                Attempt.Result.Skip -> previousSuccess
             }
         }
 

@@ -2,7 +2,12 @@ package study
 
 import com.mrsanglier.tsumegohero.data.model.collection.TsumegoCollection
 import com.mrsanglier.tsumegohero.data.model.collection.TsumegoCollectionSummary
+import com.mrsanglier.tsumegohero.data.model.game.Attempt
 import com.mrsanglier.tsumegohero.data.model.game.TrainingMode
+import com.mrsanglier.tsumegohero.data.model.training.ProblemProgress
+import com.mrsanglier.tsumegohero.data.model.training.SrsCard
+import com.mrsanglier.tsumegohero.domain.training.model.ProblemStudy
+import kotlinx.datetime.LocalDate
 import com.mrsanglier.tsumegohero.data.model.training.CollectionProgressCount
 import com.mrsanglier.tsumegohero.data.model.training.CollectionStudiedCount
 import com.mrsanglier.tsumegohero.data.model.training.SrsStatus
@@ -31,8 +36,18 @@ private fun summary(mode: TrainingMode?, problemCount: Int, id: String = "c") = 
 private fun count(mode: TrainingMode, consecutiveSuccess: Int, count: Int) =
     CollectionProgressCount(collectionId = "c", mode = mode, consecutiveSuccess = consecutiveSuccess, count = count)
 
-private fun studied(status: SrsStatus, count: Int) =
-    CollectionStudiedCount(collectionId = "c", status = status, count = count)
+private fun studied(status: SrsStatus, count: Int, intervalDays: Int = 1) =
+    CollectionStudiedCount(collectionId = "c", status = status, intervalDays = intervalDays, count = count)
+
+/** Assimilation of the tests: learned or known 1, active the interval out of 10 days. */
+private fun assimilation(status: SrsStatus, intervalDays: Int): Float =
+    if (status == SrsStatus.Active) intervalDays / 10f else 1f
+
+private fun study(
+    summary: TsumegoCollectionSummary,
+    progressCounts: List<CollectionProgressCount>,
+    studiedCounts: List<CollectionStudiedCount>,
+) = CollectionStudyRules.study(summary, progressCounts, studiedCounts, ::assimilation)
 
 private fun study(id: String, mode: TrainingMode, startedAtMs: Long, problemCount: Int, completedCount: Int) =
     CollectionStudy(
@@ -44,17 +59,18 @@ private fun study(id: String, mode: TrainingMode, startedAtMs: Long, problemCoun
         masteredCount = completedCount,
         inProgressCount = 0,
         hasProgress = completedCount > 0,
+        progress = 0f,
     )
 
 class CollectionStudyRulesTest : FunSpec({
 
     context("study") {
         test("a collection without mode is not studied") {
-            CollectionStudyRules.study(summary(null, 3), emptyList(), emptyList()).shouldBeNull()
+            study(summary(null, 3), emptyList(), emptyList()).shouldBeNull()
         }
 
         test("precision counts the problems validated by two successes in a row") {
-            val study = CollectionStudyRules.study(
+            val study = study(
                 summary = summary(TrainingMode.Classical, 5),
                 progressCounts = listOf(
                     count(TrainingMode.Classical, consecutiveSuccess = 0, count = 1),
@@ -69,7 +85,7 @@ class CollectionStudyRulesTest : FunSpec({
         }
 
         test("depth counts the succeeded problems") {
-            CollectionStudyRules.study(
+            study(
                 summary = summary(TrainingMode.Difficult, 2),
                 progressCounts = listOf(
                     count(TrainingMode.Difficult, consecutiveSuccess = 0, count = 1),
@@ -80,7 +96,7 @@ class CollectionStudyRulesTest : FunSpec({
         }
 
         test("reflex: studied problems finish the study, learned and known ones are mastered") {
-            val study = CollectionStudyRules.study(
+            val study = study(
                 summary = summary(TrainingMode.Flash, 4),
                 progressCounts = emptyList(),
                 studiedCounts = listOf(
@@ -96,7 +112,7 @@ class CollectionStudyRulesTest : FunSpec({
         }
 
         test("precision: validated problems are mastered, the other attempted ones in progress") {
-            val study = CollectionStudyRules.study(
+            val study = study(
                 summary = summary(TrainingMode.Classical, 10),
                 progressCounts = listOf(
                     count(TrainingMode.Classical, consecutiveSuccess = 0, count = 2),
@@ -107,12 +123,49 @@ class CollectionStudyRulesTest : FunSpec({
             ).shouldNotBeNull()
             study.masteredRatio shouldBe 0.2f
             study.startedRatio shouldBe 0.6f
-            // Average of mastered and started shares
+        }
+
+        test("precision progress: successes in a row out of the successes required") {
+            val study = study(
+                summary = summary(TrainingMode.Classical, 10),
+                progressCounts = listOf(
+                    count(TrainingMode.Classical, consecutiveSuccess = 0, count = 2),
+                    count(TrainingMode.Classical, consecutiveSuccess = 1, count = 2),
+                    count(TrainingMode.Classical, consecutiveSuccess = 2, count = 2),
+                ),
+                studiedCounts = emptyList(),
+            ).shouldNotBeNull()
+            // (2 × 1 + 2 × 2) / (10 × 2)
+            study.progress shouldBe (0.3f plusOrMinus 1e-6f)
+        }
+
+        test("reflex progress: average assimilation, never studied problems count for 0") {
+            val study = study(
+                summary = summary(TrainingMode.Flash, 4),
+                progressCounts = emptyList(),
+                studiedCounts = listOf(
+                    studied(SrsStatus.Active, count = 2, intervalDays = 5),
+                    studied(SrsStatus.Learned, count = 1, intervalDays = 90),
+                ),
+            ).shouldNotBeNull()
+            // (2 × 0.5 + 1) / 4
+            study.progress shouldBe (0.5f plusOrMinus 1e-6f)
+        }
+
+        test("depth progress: average of the mastered and started shares") {
+            val study = study(
+                summary = summary(TrainingMode.Difficult, 10),
+                progressCounts = listOf(
+                    count(TrainingMode.Difficult, consecutiveSuccess = 0, count = 4),
+                    count(TrainingMode.Difficult, consecutiveSuccess = 1, count = 2),
+                ),
+                studiedCounts = emptyList(),
+            ).shouldNotBeNull()
             study.progress shouldBe (0.4f plusOrMinus 1e-6f)
         }
 
         test("progress of another mode is ignored") {
-            val study = CollectionStudyRules.study(
+            val study = study(
                 summary = summary(TrainingMode.Classical, 2),
                 progressCounts = listOf(count(TrainingMode.Difficult, consecutiveSuccess = 1, count = 2)),
                 studiedCounts = listOf(studied(SrsStatus.Active, 2)),
@@ -122,8 +175,45 @@ class CollectionStudyRulesTest : FunSpec({
         }
 
         test("an empty collection is never finished") {
-            CollectionStudyRules.study(summary(TrainingMode.Classical, 0), emptyList(), emptyList())
+            study(summary(TrainingMode.Classical, 0), emptyList(), emptyList())
                 ?.isFinished shouldBe false
+        }
+    }
+
+    context("problemStudy") {
+        fun progress(consecutiveSuccess: Int, lastResult: Attempt.Result) = ProblemProgress(
+            mode = TrainingMode.Classical,
+            userTsumegoId = "a",
+            consecutiveSuccess = consecutiveSuccess,
+            lastResult = lastResult,
+            lastAttemptAt = Instant.fromEpochMilliseconds(0),
+        )
+
+        test("precision: never done, failed, in series, validated") {
+            CollectionStudyRules.problemStudy(null).shouldBeNull()
+            CollectionStudyRules.problemStudy(progress(0, Attempt.Result.Failure)) shouldBe
+                ProblemStudy.Series(successCount = 0, requiredCount = 2, isFailed = true)
+            CollectionStudyRules.problemStudy(progress(0, Attempt.Result.Skip)) shouldBe
+                ProblemStudy.Series(successCount = 0, requiredCount = 2, isFailed = false)
+            CollectionStudyRules.problemStudy(progress(1, Attempt.Result.Success)) shouldBe
+                ProblemStudy.Series(successCount = 1, requiredCount = 2, isFailed = false)
+            CollectionStudyRules.problemStudy(progress(2, Attempt.Result.Success)) shouldBe ProblemStudy.Mastered
+        }
+
+        test("reflex: never studied, assimilating, learned or known") {
+            fun card(status: SrsStatus) = SrsCard(
+                userTsumegoId = "a",
+                status = status,
+                intervalDays = 5,
+                dueDay = LocalDate(2026, 1, 1),
+                ease = 2.5,
+                lapses = 0,
+                lastReviewDay = LocalDate(2026, 1, 1),
+            )
+            CollectionStudyRules.problemStudy(card = null, assimilation = 0f).shouldBeNull()
+            CollectionStudyRules.problemStudy(card(SrsStatus.Active), 0.4f) shouldBe ProblemStudy.Assimilation(0.4f)
+            CollectionStudyRules.problemStudy(card(SrsStatus.Learned), 1f) shouldBe ProblemStudy.Mastered
+            CollectionStudyRules.problemStudy(card(SrsStatus.Known), 1f) shouldBe ProblemStudy.Mastered
         }
     }
 
